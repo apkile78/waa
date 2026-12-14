@@ -335,6 +335,22 @@ function frame(ts){
  if(!paused){update(dt);render()}requestAnimationFrame(frame);
 }
 $('startBtn').onclick=reset;$('restartBtn').onclick=reset;$('inventoryBtn').onclick=openInventory;$('useBtn').onclick=useSelected;$('closeInventory').onclick=()=>{overlay.classList.add('hidden');$('inventoryCard').classList.add('hidden');paused=false;last=0};$('pauseBtn').onclick=togglePause;$('resumeBtn').onclick=()=>{paused=false;overlay.classList.add('hidden');$('pauseCard').classList.add('hidden');last=0};
+$('apocAgeMode').addEventListener('change',()=>{$('customAgeWrap').classList.toggle('hidden',$('apocAgeMode').value!=='custom')});
+$('worldContinue').onclick=()=>{
+ worldConfig.randomAge=$('apocAgeMode').value==='random';
+ worldConfig.ageYears=worldConfig.randomAge?rand(1/365,50):clamp(Number($('apocAge').value)||5,1/365,50);
+ worldConfig.apocalypseType=$('apocType').value;
+ $('worldCard').classList.add('hidden');$('characterCard').classList.remove('hidden');
+};
+$('backToWorld').onclick=()=>{$('characterCard').classList.add('hidden');$('worldCard').classList.remove('hidden')};
+$('launchBtn').onclick=()=>{
+ characterConfig.name=$('charName').value.trim()||'Survivor';
+ characterConfig.background=$('charRace').value.trim();
+ characterConfig.role=$('charRole').value;
+ characterConfig.country=$('charCountry').value.trim()||'Unspecified';
+ characterConfig.location=$('charLocation').value.trim()||characterConfig.country;
+ reset();
+};
 render();
 })();
 </script>
