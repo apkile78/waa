@@ -1,41 +1,40 @@
-# WAA
+# AFTERLIGHT
 
-WAA is a standalone-feeling, fullscreen roguelike experiment built around previous lives, mysterious judgment, and unpredictable reincarnated worlds. It runs directly in a modern browser with no install or build step.
+A tiny, browser-first survival sandbox inspired by the open-ended scavenging and uncertainty of survival roguelikes such as Cataclysm: Dark Days Ahead.
 
-## Try the prototype
+## Run it
 
-The game is a self-contained experience in `index.html`. Open it in a modern browser or publish it with GitHub Pages. Use **Fullscreen** on the title screen (or in-game) for an immersive view.
+Open `index.html` in a modern browser. There is no build step, package manager, external dependency, or server requirement. GitHub Pages can publish the repository root.
 
-### Controls
-- Move: **WASD** or **arrow keys**
-- Jump: **Space**
-- Interact: **E**
-- On touch devices, use the on-screen direction pad.
+## What is here
 
-## Prototype 0.1
+- Continuous world-space X/Y/Z character movement with inertia.
+- Free-floating movement: no gravity, no forced ground plane, and no grid-step movement.
+- A compact 3D simulation presented through an isometric 2.5D canvas renderer.
+- Procedurally scattered buildings, environmental props, supplies, and wandering threats.
+- Health, food, water, energy, and a small inventory.
+- Scavenging and item use.
+- Keyboard and touch controls.
 
-This first slice includes:
-- Four previous-life backgrounds.
-- Generated life details, traits, and karma.
-- A short judgment sequence.
-- Random assignment to one of three small world variations.
-- A continuous 3D world simulation presented through a 2D pixel-art renderer, with elevation, collision volumes, gravity, and jumping.
-- Three discoverable points of interest with distinct choices and outcomes.
-- Two world-space NPCs with branching dialogue, trust values, and short-term memory of player behavior; follow-up conversations can change based on earlier choices.
-- Karma and reputation changes, optional inventory finds, and a field log that records decisions.
+## Controls
 
-## Simulation and rendering direction
+| Input | Action |
+|---|---|
+| W A S D / Arrow keys | Move along the horizontal world plane |
+| Space | Rise |
+| Shift / Control | Sink |
+| Alt | Temporary movement boost |
+| E | Collect a nearby supply |
+| I | Open the field pack |
+| U | Use the selected item |
+| Escape | Pause |
 
-WAA separates world simulation from presentation. The prototype now tracks continuous world-space **X, Y, and Z** positions, terrain elevation, collision volumes, gravity, and jumping. A custom orthographic projection draws that world onto a 2D canvas using pixel-art shapes and sprite-like characters. The player and props are represented as 2D art; they are not 3D character models.
+On touch screens, use the on-screen directional pad and rise/sink buttons.
 
-This is an architectural foundation, not a finished 3D engine. The current renderer is deliberately small and dependency-free so the simulation and rendering layers can be replaced or expanded independently.
+## Scope
 
-This is an early prototype. World generation, judgment, and character systems are intentionally lightweight and will be expanded after playtesting.
+This is intentionally a bare-minimum playable foundation, not a full CDDA recreation. The renderer draws a stylized 2.5D view; simulation positions, velocities, distances, and movement remain continuous 3D values. The character is a free-floating survivor in this version, so gravity and floor-based collision are deliberately absent.
 
-## Local testing
+## License
 
-Download or open `index.html` in a modern browser. No build tools or dependencies are required.
-
-## GitHub Pages
-
-To publish the browser version, open **Settings → Pages** in the repository and choose **GitHub Actions** as the build and deployment source. The repository includes a workflow that publishes the root `index.html` whenever changes reach `main`.
+No third-party runtime libraries or assets are bundled.

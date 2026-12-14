@@ -2,351 +2,311 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#171322">
-<title>WAA — First Life</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#111820">
+<title>AFTERLIGHT — a small survival sandbox</title>
 <style>
-:root{color-scheme:dark;--bg:#11131b;--panel:#1b2030;--line:#39435b;--ink:#f1f0dc;--muted:#a5acc0;--gold:#f0c66b;--mint:#8bd6b0;--red:#e98778}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#303b56 0,#171b29 48%,#0d0f16 100%);color:var(--ink);font:16px/1.5 system-ui,sans-serif;min-height:100vh}
-button,select{font:inherit}button{cursor:pointer;color:var(--ink);background:#303951;border:2px solid #596783;padding:11px 16px;box-shadow:0 3px 0 #151a27;transition:transform .08s,background .15s}button:hover{background:#40506c}button:active{transform:translateY(2px);box-shadow:none}button.primary{background:#82633a;border-color:#c49a57;color:#fff4d8}button.primary:hover{background:#9b7748}button:disabled{opacity:.4;cursor:not-allowed}
-.wrap{width:min(1000px,calc(100% - 28px));margin:0 auto;padding:22px 0 40px}.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #414a60;padding-bottom:12px;margin-bottom:24px}.brand{font-weight:900;letter-spacing:.28em;font-size:1.25rem}.brand span{color:var(--gold)}.version{color:var(--muted);font-size:.8rem;letter-spacing:.08em}
-.panel{background:linear-gradient(145deg,rgba(32,38,55,.97),rgba(21,25,37,.97));border:1px solid var(--line);box-shadow:0 18px 55px #0006;padding:clamp(18px,4vw,36px);max-width:760px;margin:0 auto}
-.center{text-align:center}.eyebrow{color:var(--gold);letter-spacing:.2em;text-transform:uppercase;font-size:.75rem;font-weight:800}h1{font-size:clamp(2.4rem,8vw,5rem);line-height:1;margin:12px 0 18px;letter-spacing:.08em}h2{font-size:clamp(1.5rem,4vw,2.2rem);line-height:1.15;margin:8px 0 14px}h3{margin:0 0 8px}.sub{color:var(--muted);max-width:560px;margin:0 auto 26px}.stack{display:grid;gap:12px;max-width:330px;margin:26px auto 0}.small{font-size:.88rem;color:var(--muted)}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:20px 0}.choice{text-align:left;min-height:112px;padding:15px;background:#222a3c;border:1px solid #48546d;box-shadow:none}.choice.selected{border-color:var(--gold);outline:1px solid var(--gold);background:#3a3340}.choice strong{display:block;margin-bottom:6px}.choice span{font-size:.85rem;color:#c0c5d4}.field{display:grid;gap:7px;margin:18px 0}.field label{color:#d9dbea;font-weight:700}.field input{width:100%;background:#101521;border:1px solid #53617d;color:var(--ink);padding:12px}.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:24px}.divider{border:0;border-top:1px solid #39435b;margin:22px 0}.story{background:#111724;border-left:3px solid var(--gold);padding:16px;margin:18px 0;color:#d8dbea}.stats{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0}.stat{background:#111724;border:1px solid #3a455d;padding:7px 11px;font-size:.85rem}.stat b{color:var(--gold)}.hidden{display:none!important}
-.gamepanel{max-width:920px}.gamehead{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.gamegrid{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:16px}.worldframe{background:#0b1019;border:3px solid #58647b;padding:8px;min-width:0}canvas{display:block;width:100%;height:auto;image-rendering:pixelated;background:#172536}.side{background:#111724;border:1px solid #3b465d;padding:14px}.side p{color:#c2c9d8;font-size:.9rem}.objective{color:var(--mint)!important}.interaction{border:2px solid #76608f;padding:10px;margin:10px 0;background:#28213a}.interaction p{font-size:.82rem;color:#e2d8ed}.interaction .row{gap:6px}.interaction button{font-size:.72rem;padding:7px 8px}.log{height:145px;overflow:auto;background:#0b1019;border:1px solid #303a50;padding:9px;font-size:.82rem;color:#bdc6d8}.controls{font-size:.82rem;color:var(--muted);margin-top:10px}.touch{display:none;grid-template-columns:repeat(3,48px);gap:5px;justify-content:center;margin:12px auto}.touch button{padding:7px;min-height:42px}.touch button:nth-child(1){grid-column:2}.touch button:nth-child(2){grid-column:1;grid-row:2}.touch button:nth-child(3){grid-column:2;grid-row:2}.touch button:nth-child(4){grid-column:3;grid-row:2}
-.footer{text-align:center;color:#747e95;font-size:.75rem;margin:22px 0 0}
-@media(max-width:700px){.gamegrid{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr;gap:10px}.side h3{grid-column:1/-1}.log{height:110px}.touch{display:grid}.gamepanel{padding:14px}}
-
-/* WAA's visual direction: chunky, limited-palette 8-bit interface. */
-:root{color-scheme:dark;--bg:#171322;--panel:#28213a;--line:#76608f;--ink:#fff1c7;--muted:#c1b4cf;--gold:#ffd166;--mint:#8ee3ad}
-*{box-sizing:border-box;image-rendering:pixelated}
-body{margin:0;min-height:100vh;background-color:#171322;background-image:repeating-linear-gradient(0deg,transparent 0 15px,#211a30 15px 16px),repeating-linear-gradient(90deg,transparent 0 15px,#211a30 15px 16px);color:var(--ink);font:16px/1.5 "Courier New",monospace}
-button,select,input{font:inherit;border-radius:0}
-button{color:var(--ink);background:#49365f;border:3px solid #a58ac0;padding:11px 16px;box-shadow:4px 4px 0 #090711;transition:none;text-transform:uppercase;font-weight:bold;letter-spacing:.04em}
-button:hover{background:#62477d;transform:translate(-1px,-1px)}button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #090711}
-button.primary{background:#80542d;border-color:#ffd166;color:#fff1c7}button.primary:hover{background:#a36c36}
-.wrap{padding-top:18px}.top{border-bottom:3px solid #76608f}.brand{letter-spacing:.3em;text-shadow:3px 3px #090711}.panel{background:#28213a;border:3px solid #76608f;box-shadow:8px 8px 0 #090711;border-radius:0}
-h1,h2,h3,.eyebrow,.version,.footer{font-family:"Courier New",monospace;text-transform:uppercase}
-h1{text-shadow:4px 4px #090711;letter-spacing:.16em}h2{color:#ffe2a0}.eyebrow{letter-spacing:.14em}.sub,.small,.choice span,.side p{color:#c1b4cf}
-.choice{background:#332944;border:3px solid #76608f;border-radius:0}.choice.selected{background:#51405f;border-color:#ffd166;outline:2px solid #ffd166}
-.field input{background:#171322;border:3px solid #76608f;border-radius:0;color:var(--ink)}
-.story,.stat,.side,.log,.worldframe{background:#171322;border:3px solid #59476f;border-radius:0;box-shadow:3px 3px 0 #090711}
-.story{border-left:5px solid var(--gold)}.stat{padding:6px 9px}.worldframe{padding:5px;border-color:#a58ac0}
-canvas{image-rendering:pixelated; image-rendering:crisp-edges}.footer{color:#9384a6}
-@media(max-width:700px){.panel{box-shadow:5px 5px 0 #090711}}
-
-/* Standalone presentation */
-html,body{width:100%;height:100%;min-height:100%;overflow:hidden}
-body{background:#171322}
-.wrap{width:100%;height:100%;max-width:none;margin:0;padding:0;display:flex;align-items:stretch}
-main{width:100%;height:100%;min-height:0}
-.panel{max-width:760px}
-#title,#background,#life,#judgment,#ending{min-height:100%;height:100%;max-width:none;margin:0;border:0;box-shadow:none;display:flex;flex-direction:column;justify-content:center;padding:clamp(24px,7vw,88px);background:#171322}
-#title{background:radial-gradient(ellipse at center,#38284a 0,#21192f 48%,#171322 100%)}
-#title h1{font-size:clamp(4rem,14vw,9rem);margin:20px 0}
-#title .sub{font-size:clamp(1rem,2vw,1.25rem)}
-#title .stack{width:min(280px,100%);margin-top:34px}
-#title button{padding:15px 20px}
+:root{color-scheme:dark;--bg:#10171d;--panel:#19242b;--line:#3b5058;--text:#e4e8d8;--muted:#9aada9;--accent:#d6b978;--good:#8dbd91;--bad:#d47c70}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:14px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;background:#17232a;touch-action:none}
+.hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:12px;gap:10px}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.brand,.panel{background:#111a20eF;border:1px solid #52636a;box-shadow:3px 3px 0 #080d11}
+.brand{padding:9px 12px;letter-spacing:.18em;font-weight:900}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:.12em;margin-top:3px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(76px,110px));gap:5px}
+.meter{background:#111a20eF;border:1px solid #52636a;padding:6px 8px}
+.meter label{display:block;color:var(--muted);font-size:9px;letter-spacing:.1em;margin-bottom:4px}
+.track{height:5px;background:#34434a}.fill{height:100%;width:100%;background:var(--good);transition:width .2s}.fill.warn{background:var(--accent)}.fill.low{background:var(--bad)}
+.bottom{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.panel{padding:10px 12px;max-width:min(430px,60vw)}
+#status{color:var(--accent);min-height:20px;margin-bottom:5px}
+#nearby{color:var(--text);font-size:12px}
+#log{color:var(--muted);font-size:10px;max-height:78px;overflow:hidden;margin-top:7px}
+#log div{margin-top:3px}
+.actions{display:flex;gap:6px;pointer-events:auto;flex-wrap:wrap;justify-content:flex-end}
+button{font:inherit;color:var(--text);background:#273840;border:1px solid #73878a;padding:8px 10px;cursor:pointer;box-shadow:2px 2px 0 #080d11}
+button:hover{background:#3a5058}button:active{transform:translate(1px,1px);box-shadow:none}
+#overlay{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:#0b1116d9;padding:18px}
+.card{width:min(560px,100%);max-height:90vh;overflow:auto;background:#18242b;border:1px solid #718187;box-shadow:7px 7px 0 #080d11;padding:clamp(18px,4vw,32px)}
+h1{font-size:clamp(34px,8vw,62px);line-height:1;letter-spacing:.12em;margin:8px 0 14px;color:#e5d4a8}
+h2{font-size:19px;margin:0 0 12px;color:#e5d4a8}
+p{color:#b9c7c1;line-height:1.65}.kicker{font-size:10px;letter-spacing:.2em;color:#9fb5aa;text-transform:uppercase}
+.rule{border:0;border-top:1px solid #40535a;margin:18px 0}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;color:#9aada9;font-size:11px}
+.controls b{color:#e2e7d9}
 .hidden{display:none!important}
-#game.panel{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;margin:0;padding:0;border:0;box-shadow:none;background:#171322;z-index:10;display:flex;flex-direction:column;gap:0}
-#game .gamehead{position:absolute;z-index:3;top:0;left:0;right:0;margin:0;padding:12px 16px;background:linear-gradient(#171322eF,#17132299,transparent);align-items:center;pointer-events:none}
-#game .gamehead>*{pointer-events:auto}
-#game .gamehead h2{font-size:clamp(1rem,2vw,1.45rem);margin:0;text-shadow:2px 2px #090711}
-#game .gamehead .stats{margin:0}
-#game .gamehead .stat{background:#171322cc;padding:4px 8px;font-size:.72rem}
-#game .gamegrid{display:block;position:absolute;inset:0}
-#game .gamegrid>div:first-child{position:absolute;inset:0}
-#game .worldframe{position:absolute;inset:0;padding:0;border:0;box-shadow:none;background:#111}
-#game canvas{width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
-#game .side{position:absolute;z-index:4;right:14px;top:72px;width:min(290px,calc(100vw - 28px));max-height:calc(100dvh - 145px);overflow:auto;display:flex;flex-direction:column;gap:8px;padding:12px;background:#171322ed;border:2px solid #76608f;box-shadow:4px 4px #090711}
-#game .side h3{font-size:.85rem;margin:0}
-#game .side p{font-size:.78rem;margin:0}
-#game .side .log{height:90px;min-height:60px}
-#game .side .row{gap:6px}
-#game .side button{font-size:.7rem!important;padding:6px 8px!important}
-#game .controls{position:absolute;z-index:3;left:14px;bottom:12px;padding:7px 10px;background:#171322cc;color:#fff1c7;font-size:.72rem;border:1px solid #76608f}
-#game .touch{position:absolute;z-index:3;left:12px;bottom:54px;margin:0}
-#game .fullscreen-button{font-size:.68rem;padding:6px 8px;box-shadow:2px 2px #090711}
-#game .interaction{margin:0}
-#game .interaction button{font-size:.68rem;padding:7px}
-body:fullscreen .wrap{width:100vw;height:100vh}
-@media(max-width:700px){
- #game .side{top:auto;bottom:106px;right:10px;width:min(245px,calc(100vw - 20px));max-height:42dvh}
- #game .gamehead{padding:8px 10px}
- #game .touch{bottom:10px;left:10px}
- #game .controls{left:10px;bottom:10px;transform:translateY(-2px);font-size:.62rem}
- #game .side .log{height:62px}
-}
-
+#touch{display:none;position:fixed;left:12px;bottom:16px;z-index:3;pointer-events:auto;gap:5px}
+#touch .pad{display:grid;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(3,38px);gap:3px}
+#touch button{padding:0;background:#17252bc9;touch-action:none}
+#touch .up{grid-column:2;grid-row:1}#touch .left{grid-column:1;grid-row:2}#touch .down{grid-column:2;grid-row:2}#touch .right{grid-column:3;grid-row:2}
+#touch .vertical{display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
+#touch .vertical button{height:38px;width:42px}
+@media(max-width:700px){.hud{padding:7px}.brand{font-size:11px;padding:7px}.brand small{font-size:8px}.stats{grid-template-columns:repeat(2,75px);gap:3px}.meter{padding:4px 6px}.meter label{font-size:8px;margin-bottom:2px}.bottom{align-items:flex-end}.panel{max-width:56vw;padding:7px 8px}#nearby{font-size:10px}#log{font-size:9px;max-height:48px}.actions{max-width:38vw}.actions button{font-size:10px;padding:6px 7px}#touch{display:flex}}
 </style>
 </head>
 <body>
-<div class="wrap">
-
-<main>
-<section id="title" class="panel center">
-<div class="eyebrow">A life ends. Another begins.</div><h1>WAA</h1>
-<p class="sub">No map to choose. No destiny to request. Your past follows you — but your next world is not yours to pick.</p>
-<div class="stack"><button class="primary" id="newRun">Start</button><button id="fullscreenTitle">Fullscreen</button></div>
-</section>
-<section id="background" class="panel hidden">
-<div class="eyebrow">Chapter I · The life before</div><h2>Who were you?</h2>
-<p class="small">Choose the broad shape of your previous life. Your choice influences your traits and judgment — it does not decide whether you deserve to exist.</p>
-<div class="choices" id="backgroundChoices">
-<button class="choice selected" data-bg="wanderer"><strong>The Wanderer</strong><span>You crossed borders, learned from strangers, and rarely stayed still.</span></button>
-<button class="choice" data-bg="caretaker"><strong>The Caretaker</strong><span>You spent your time protecting, teaching, or helping others.</span></button>
-<button class="choice" data-bg="ambitious"><strong>The Ambitious</strong><span>You chased influence, achievement, and the power to shape events.</span></button>
-<button class="choice" data-bg="outcast"><strong>The Outcast</strong><span>You lived outside the rules, for reasons only you fully understood.</span></button>
+<canvas id="view" aria-label="A small 2.5D survival world"></canvas>
+<div class="hud">
+ <div class="top">
+  <div class="brand">AFTERLIGHT<small>FREE-FLOAT SURVIVAL // DAY 01</small></div>
+  <div class="stats">
+   <div class="meter"><label>HEALTH</label><div class="track"><div id="health" class="fill"></div></div></div>
+   <div class="meter"><label>FOOD</label><div class="track"><div id="food" class="fill"></div></div></div>
+   <div class="meter"><label>WATER</label><div class="track"><div id="water" class="fill"></div></div></div>
+   <div class="meter"><label>ENERGY</label><div class="track"><div id="energy" class="fill"></div></div></div>
+  </div>
+ </div>
+ <div class="bottom">
+  <div class="panel"><div id="status">The wind carries dust through empty streets.</div><div id="nearby">Move freely. Find supplies. Keep moving.</div><div id="log"></div></div>
+  <div class="actions"><button id="inventoryBtn">PACK (0)</button><button id="useBtn">USE ITEM</button><button id="pauseBtn">PAUSE</button></div>
+ </div>
 </div>
-<div class="field"><label for="playerName">What were you called? (optional)</label><input id="playerName" maxlength="18" placeholder="Leave blank to let fate decide"></div>
-<div class="actions"><button id="backTitle">Back</button><button class="primary" id="confirmLife">Continue</button></div>
-</section>
-<section id="life" class="panel hidden">
-<div class="eyebrow">Chapter II · Last memories</div><h2 id="lifeTitle">A life remembered</h2>
-<div class="story" id="lifeStory"></div><div class="stats" id="lifeStats"></div>
-<p class="small">Your life was more complicated than a single number. The record is incomplete, and the judgment ahead may not explain everything.</p>
-<div class="actions"><button class="primary" id="toJudgment">Continue</button></div>
-</section>
-<section id="judgment" class="panel center hidden">
-<div class="eyebrow">Chapter III · Between lives</div><h2>The Quiet Beyond</h2>
-<p class="sub" id="judgmentText">Something ancient takes notice of the life you lived.</p>
-<div class="story" id="judgmentResult"></div>
-<p class="small">No voice explains the whole system. No door offers a choice.</p>
-<div class="actions"><button class="primary" id="enterWorld">Continue</button></div>
-</section>
-<section id="game" class="panel gamepanel hidden">
-<div class="gamehead"><div><h2 id="worldTitle">A new world</h2></div><div class="stats" id="gameStats"></div><button id="fullscreenGame" class="fullscreen-button">Fullscreen</button></div>
-<div class="gamegrid">
-<div><div class="worldframe"><canvas id="world" width="640" height="400" aria-label="Two-dimensional pixel-art view of a simulated three-dimensional world"></canvas></div>
-<div class="touch" aria-label="Touch movement controls"><button data-move="up">▲</button><button data-move="left">◀</button><button data-move="down">▼</button><button data-move="right">▶</button></div>
-<div class="controls">WASD / Arrows · Space to jump · E to interact</div></div>
-<aside class="side"><h3 id="worldMood">Unknown place</h3><p id="worldDesc"></p><p class="objective" id="objective">Objective: Explore the area.</p><div id="interaction" class="interaction hidden" aria-live="polite"></div><div><strong>Field notes</strong><div class="log" id="log" aria-live="polite"></div></div><div class="row"><button id="restart" style="font-size:.8rem;padding:7px 10px">Start</button><button id="finish" style="font-size:.8rem;padding:7px 10px">Finish</button></div></aside>
+<div id="touch">
+ <div class="pad">
+  <button class="up" data-key="w">▲</button><button class="left" data-key="a">◀</button><button class="down" data-key="s">▼</button><button class="right" data-key="d">▶</button>
+ </div>
+ <div class="vertical"><button data-key=" ">RISE</button><button data-key="shift">SINK</button></div>
 </div>
-</section>
-<section id="ending" class="panel center hidden">
-<div class="eyebrow">End of vertical slice</div><h2 id="endingTitle">The world is waiting.</h2>
-<p class="sub" id="endingText">This is only the first step.</p>
-<div class="actions"><button class="primary" id="again">Start</button><button id="home">Main menu</button></div>
-</section>
-</main>
-
+<div id="overlay">
+ <div class="card" id="startCard">
+  <div class="kicker">A quiet little end-of-the-world experiment</div>
+  <h1>AFTERLIGHT</h1>
+  <p>A compact survival sandbox inspired by the open-ended scavenging and uncertainty of classic survival roguelikes. You are not locked to a grid, a floor, or a fixed route. Drift through a small abandoned district, search for useful things, and manage your needs.</p>
+  <hr class="rule">
+  <div class="controls">
+   <div><b>W A S D</b><br>Move on the ground plane</div>
+   <div><b>SPACE / SHIFT</b><br>Rise / sink freely</div>
+   <div><b>E</b><br>Scavenge nearby supplies</div>
+   <div><b>I / U</b><br>Pack / use selected item</div>
+   <div><b>ARROWS</b><br>Also move on the ground plane</div>
+   <div><b>ESC</b><br>Pause</div>
+  </div>
+  <p class="kicker">No grid movement · no gravity · continuous 3D coordinates</p>
+  <button id="startBtn">ENTER THE DISTRICT</button>
+ </div>
+ <div class="card hidden" id="inventoryCard">
+  <div class="kicker">Your carried supplies</div><h2>FIELD PACK</h2><div id="inventoryList"></div><hr class="rule">
+  <p id="selectedInfo">Select an item to use it.</p>
+  <button id="closeInventory">CLOSE</button>
+ </div>
+ <div class="card hidden" id="pauseCard">
+  <div class="kicker">Simulation paused</div><h2>TAKE A BREATH</h2><p>The district waits. Your needs do not change while paused.</p><button id="resumeBtn">RESUME</button>
+ </div>
+ <div class="card hidden" id="endCard">
+  <div class="kicker">Run summary</div><h2 id="endTitle">The district goes quiet.</h2><p id="endText"></p><button id="restartBtn">START A NEW RUN</button>
+ </div>
 </div>
 <script>
 (()=>{
+'use strict';
+const canvas=document.getElementById('view'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
-const screens=["title","background","life","judgment","game","ending"];
-function show(id){screens.forEach(s=>$(s).classList.toggle("hidden",s!==id));window.scrollTo(0,0)}
-const backgrounds={
-wanderer:{label:"The Wanderer",karma:1,traits:["Observant","Adaptable"],memory:"You spent years following roads that led beyond familiar horizons. You learned to read weather, recognize danger, and find kindness in unexpected places.",death:"Your final journey ended far from home, beneath a sky you had never seen before."},
-caretaker:{label:"The Caretaker",karma:3,traits:["Patient","Perceptive"],memory:"You made a life of showing up when people needed someone. Some remembered your help; others never knew what it cost you.",death:"Your story ended during an ordinary day that became anything but ordinary."},
-ambitious:{label:"The Ambitious",karma:0,traits:["Driven","Strategic"],memory:"You wanted to leave a mark on the world. You built, competed, persuaded, and sometimes put your goals ahead of other people.",death:"Your final chapter arrived before you were ready to put down your plans."},
-outcast:{label:"The Outcast",karma:-1,traits:["Resourceful","Defiant"],memory:"You lived by rules you chose yourself. You resisted control, made difficult bargains, and were not always gentle with the world.",death:"You died with unanswered questions and a few people who would remember you differently."}
+const overlay=$('overlay');
+let W=0,H=0,DPR=1,playing=false,paused=false,dead=false,last=0,elapsed=0,day=1,selected=0;
+const keys=new Set(),touchKeys=new Set();
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rand=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
+const player={x:0,y:1.2,z:0,vx:0,vy:0,vz:0,health:100,food:100,water:100,energy:100,heading:0,inventory:[],radius:.32};
+let buildings=[],loot=[],threats=[],decor=[],worldSeed=0,cam={x:0,y:5,z:-9};
+const itemDefs={
+ water:{name:'Water bottle',kind:'water',amount:34,desc:'Restores thirst.'},
+ food:{name:'Canned food',kind:'food',amount:30,desc:'Restores hunger.'},
+ med:{name:'First-aid kit',kind:'health',amount:28,desc:'Restores health.'},
+ battery:{name:'Battery',kind:'energy',amount:30,desc:'Restores energy.'},
+ snack:{name:'Trail ration',kind:'food',amount:18,desc:'A small, useful meal.'}
 };
-let selected="wanderer",life=null,world=null,player={x:2.5,y:0,z:2.5,vy:0,grounded:true,facing:1},tiles=[],poi={x:12.5,y:0,z:7.5,found:false},keys={},steps=0,lastFrame=0,walked=0,walkTime=0,camera={x:0,z:0};
-const worlds=[
-{key:"verdant",title:"The Verdant Reach",mood:"A quiet fantasy frontier",desc:"Old stone, thick grass, and a distant bell. Something has been left near the standing stones.",objective:"Find the old standing stone.",ground:"#477b50",alt:"#568b58",wall:"#536b79",water:"#315d75",accent:"#e7c979",type:"fantasy"},
-{key:"ash",title:"The Ashen Expanse",mood:"A world after the fall",desc:"Wind moves through a settlement of rusted structures. A signal light blinks beyond the rubble.",objective:"Reach the blinking signal beacon.",ground:"#71675b",alt:"#837565",wall:"#4b4b50",water:"#3b5361",accent:"#efaa68",type:"ash"},
-{key:"tide",title:"The Drowned Gardens",mood:"A submerged world",desc:"Blue light filters through flooded ruins. Something glimmers beside a coral-covered arch.",objective:"Investigate the coral arch.",ground:"#347d83",alt:"#41939a",wall:"#31565f",water:"#1b526b",accent:"#b5e7c9",type:"water"}
-];
-function rand(arr){return arr[Math.floor(Math.random()*arr.length)]}
-function begin(){selected="wanderer";$("playerName").value="";document.querySelectorAll(".choice").forEach(b=>b.classList.toggle("selected",b.dataset.bg===selected));show("background")}
-$("newRun").onclick=()=>{enterFullscreen();begin()};$("fullscreenTitle").onclick=enterFullscreen;$("backTitle").onclick=()=>show("title");
-document.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{selected=b.dataset.bg;document.querySelectorAll(".choice").forEach(x=>x.classList.toggle("selected",x===b))});
-function createLife(){const b=backgrounds[selected],name=$("playerName").value.trim()||rand(["Rowan","Mira","Alden","Sable","Jules","Noa"]);life={...b,name,karma:Math.max(-2,Math.min(4,b.karma+Math.floor(Math.random()*3)-1)),age:Math.floor(24+Math.random()*54)};$("lifeTitle").textContent=life.name+": "+life.label;$("lifeStory").textContent=life.memory+" "+life.death;$("lifeStats").innerHTML='<span class="stat">Age at death: <b>'+life.age+'</b></span><span class="stat">Karma: <b>'+life.karma+'</b></span>'+life.traits.map(t=>'<span class="stat">Trait: <b>'+t+'</b></span>').join("");show("life")}
-$("confirmLife").onclick=createLife;
-$("toJudgment").onclick=()=>{const tone=life.karma>=2?"Your acts of care leave a gentle warmth in the silence.":life.karma<=0?"The silence weighs your choices without explaining its measure.":"Your memories drift past like fragments of a half-remembered dream.";$("judgmentText").textContent=tone;$("judgmentResult").textContent="A presence turns its attention toward you. The next destination is decided by forces you cannot see. You feel the shape of your old life loosen — and then, a pull toward somewhere new.";show("judgment")};
-function chooseWorld(){// Karma and background lightly influence odds, but never let the player select the destination.
-const roll=Math.random();let pool=worlds.slice();if(life.karma>=3&&roll<.15)pool=[worlds[0],worlds[2]];else if(life.karma<=-1&&roll<.15)pool=[worlds[1],worlds[2]];return rand(pool)}
-$("enterWorld").onclick=()=>{enterFullscreen();world=chooseWorld();makeMap();$("worldTitle").textContent=world.title;$("worldMood").textContent=world.mood;$("worldDesc").textContent=world.desc;$("objective").textContent="Objective: "+world.objective;$("gameStats").innerHTML='<span class="stat">Karma: <b>'+life.karma+'</b></span><span class="stat">Steps: <b id="stepCount">0</b></span>';log("You wake beneath an unfamiliar sky.");log("Your old life feels distant, but not erased.");show("game");draw()};
-// Simulation coordinates are genuinely 3D: X/Z are the ground plane and Y is elevation.
-const CELL=2.5, GRAVITY=22, MOVE_SPEED=4.2, JUMP_SPEED=8.5;
-let colliders=[],interactables=[],reputation=0,inventory=[];
-function makeMap(){
- const w=16,h=10;
- reputation=0;inventory=[];interactables=[];$("interaction").classList.add("hidden");
- tiles=Array.from({length:h},(_,z)=>Array.from({length:w},(_,x)=>({
-  kind:(x===0||z===0||x===w-1||z===h-1||Math.random()<.08)?1:(Math.random()<.13?2:0),
-  height:0
- })));
- // A connected route keeps the objective reachable; terrain remains continuous between cells.
- for(let x=2;x<13;x++)tiles[4][x].kind=0;
- for(let z=2;z<8;z++)tiles[z][7].kind=0;
- for(let z=4;z<8;z++)tiles[z][12].kind=0;
- tiles[2][2].kind=0;tiles[7][12].kind=0;
- // A few raised platforms make vertical position part of the simulation.
- [[4,3,0.35],[5,3,0.35],[10,6,0.5],[11,6,0.5]].forEach(([x,z,h])=>{tiles[z][x].height=h;tiles[z][x].kind=0});
- [[7,2],[4,7],[12,7],[10,2],[3,6]].forEach(([x,z])=>{tiles[z][x].kind=0;});
- colliders=[];
- for(let z=0;z<h;z++)for(let x=0;x<w;x++)if(tiles[z][x].kind===1){
-  colliders.push({x:x*CELL,y:0,z:z*CELL,w:CELL,h:2.2,d:CELL});
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=Math.floor(W*DPR);canvas.height=Math.floor(H*DPR);canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0)}
+addEventListener('resize',resize);resize();
+function log(s){const d=document.createElement('div');d.textContent='› '+s;$('log').prepend(d);while($('log').children.length>5)$('log').lastChild.remove()}
+function makeWorld(){
+ buildings=[];loot=[];threats=[];decor=[];
+ worldSeed=Math.random()*99999;
+ const size=17,spacing=5;
+ for(let x=-size;x<=size;x++)for(let z=-size;z<=size;z++){
+  if(Math.abs(x)<2&&Math.abs(z)<2)continue;
+  const r=Math.sin((x+worldSeed)*12.9898+(z-worldSeed)*78.233)*43758.5453;
+  const n=r-Math.floor(r);
+  if(n>.84&&Math.abs(x)+Math.abs(z)>4){
+   const h=rand(2.3,5.8),w=rand(2.2,3.7),d=rand(2.2,3.7);
+   buildings.push({x:x*spacing,y:0,z:z*spacing,w,h,d,color:pick(['#46535a','#59645f','#4b555c','#68645b']),roof:'#7a776a'});
+  }else if(n>.69){
+   decor.push({x:x*spacing+rand(-1,1),y:0,z:z*spacing+rand(-1,1),kind:pick(['tree','wreck','lamp'])});
+  }
  }
- player={x:2.5*CELL,y:0,z:2.5*CELL,vy:0,grounded:true,facing:1};
- poi={x:12.5*CELL,y:0,z:7.5*CELL,found:false};
- // Hand-authored discoveries are world-space entities, not tile-bound actions.
-
- interactables=[
-  {id:"pack",title:"Weathered travel pack",x:7.5*CELL,y:0,z:2.5*CELL,description:"A pack lies beneath a low branch. Its owner may still be nearby.",resolved:false,options:[
-   {label:"Take the supplies",item:"Useful supplies",result:"You take a few useful supplies. Whoever left them may need them.",karma:-1},
-   {label:"Leave it untouched",result:"You leave the pack where it is, preserving the chance its owner can find it.",karma:1},
-   {label:"Leave a note",result:"You leave a short note nearby, letting the owner know the area is safe.",karma:1,reputation:1}
-  ]},
-  {id:"marker",title:"Cracked waymarker",x:4.5*CELL,y:0,z:7.5*CELL,description:"A stone marker has fallen across the path. Faded marks suggest it once guided travelers.",resolved:false,options:[
-   {label:"Set it upright",result:"You set the marker upright. The path is a little easier for the next traveler.",karma:1,reputation:1},
-   {label:"Study the markings",item:"Old route sketch",result:"You copy the faded route marks into your field notes.",item:"Old route sketch"},
-   {label:"Move on",result:"You leave the old stone as it is."}
-  ]},
-  {id:"relic",title:world.type==="fantasy"?"Old standing stone":world.type==="ash"?"Signal beacon":"Coral arch",x:poi.x,y:0,z:poi.z,description:world.type==="fantasy"?"An old standing stone rises from the grass. A small object rests at its base.":world.type==="ash"?"The signal beacon blinks weakly. Something is lodged beneath its casing.":"A coral-covered arch frames a glimmering object in the blue water.",resolved:false,options:[
-   {label:"Examine it",item:"Unfamiliar relic",result:"You examine the relic. A faint pulse answers your touch; its purpose remains unclear.",karma:0},
-   {label:"Take it with you",item:"Unfamiliar relic",result:"You take the relic. Somewhere nearby, a low tone echoes through the landscape.",karma:-1},
-   {label:"Leave it for now",result:"You leave the relic undisturbed. Some questions can wait.",karma:1}
-  ]},
-  {id:"npc-mara",kind:"npc",title:"Mara, the pathfinder",x:10.5*CELL,y:0,z:2.5*CELL,description:"A traveler studies a hand-drawn map. Her eyes follow your movements before she speaks.",trust:0,talks:0,resolved:false,memory:"",helpResult:"Mara accepts your offer cautiously. She points out a safer route through the area.",infoResult:"Mara says the old marker points toward a place where the ground feels strangely warm.",hostileResult:"Mara folds her map and steps away. She has no reason to help you.",warmResult:"Mara recognizes you and shares a detail she had held back: something nearby responds to movement.",coldResult:"Mara keeps her answers brief. She remembers your earlier attitude."},
-  {id:"npc-oren",kind:"npc",title:"Oren, the quiet gatherer",x:3.5*CELL,y:0,z:6.5*CELL,description:"Someone sorts gathered plants beside a stone. They seem wary, but not frightened.",trust:0,talks:0,resolved:false,memory:"",helpResult:"Oren shows you which nearby plants are safe to handle, then returns to gathering.",infoResult:"Oren mentions that travelers have been passing through less often lately.",hostileResult:"Oren stops talking and turns back to the plants.",warmResult:"Oren remembers your patience and offers a useful tip about the terrain.",coldResult:"Oren answers politely, but does not offer anything more."}
- ];
- steps=0;walked=0;walkTime=0;keys={};lastFrame=0;camera={x:player.x,z:player.z};
+ const types=['water','food','med','battery','snack'];
+ for(let i=0;i<105;i++){
+  let p={x:rand(-72,72),y:rand(.2,1.8),z:rand(-72,72),type:pick(types),taken:false};
+  if(!buildings.some(b=>Math.abs(p.x-b.x)<b.w/2+1&&Math.abs(p.z-b.z)<b.d/2+1))loot.push(p);
+ }
+ for(let i=0;i<16;i++)threats.push({x:rand(-70,70),y:rand(.5,1.5),z:rand(-70,70),vx:0,vy:0,vz:0,alert:false,cool:0});
 }
-function terrainHeight(x,z){
- const tx=Math.max(0,Math.min(tiles[0].length-1,Math.floor(x/CELL)));
- const tz=Math.max(0,Math.min(tiles.length-1,Math.floor(z/CELL)));
- return tiles[tz][tx].height||0;
+function reset(){
+ player.x=0;player.y=1.3;player.z=0;player.vx=player.vy=player.vz=0;player.health=100;player.food=100;player.water=100;player.energy=100;player.inventory=[];selected=0;
+ elapsed=0;day=1;dead=false;playing=true;paused=false;last=0;
+ makeWorld();cam={x:0,y:5,z:-9};$('log').innerHTML='';log('You wake in a silent district.');log('Your movement has no fixed plane. Try rising above the rooftops.');
+ overlay.classList.add('hidden');$('startCard').classList.add('hidden');$('endCard').classList.add('hidden');
+ updateHud();requestAnimationFrame(frame);
 }
-function overlaps(a,b){
- return a.x+a.w>b.x&&a.x<b.x+b.w&&a.z+a.d>b.z&&a.z<b.z+b.d;
+function keyDown(e){const k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();keys.add(k);if(k==='e')scavenge();if(k==='i')openInventory();if(k==='u')useSelected();if(k==='escape')togglePause()}
+function keyUp(e){keys.delete(e.key.toLowerCase())}
+addEventListener('keydown',keyDown);addEventListener('keyup',keyUp);addEventListener('blur',()=>keys.clear());
+document.querySelectorAll('[data-key]').forEach(b=>{
+ const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();touchKeys.add(k);keys.add(k);b.setPointerCapture(e.pointerId)});
+ const release=()=>{touchKeys.delete(k);keys.delete(k)};
+ ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,release));
+});
+function isDown(...k){return k.some(x=>keys.has(x))}
+function update(dt){
+ elapsed+=dt;day=1+Math.floor(elapsed/240);
+ player.food=Math.max(0,player.food-dt*.19);
+ player.water=Math.max(0,player.water-dt*.29);
+ const hungry=player.food<12,thirsty=player.water<12;
+ if(hungry||thirsty)player.health=Math.max(0,player.health-dt*(thirsty?1.2:.55));
+ else if(player.health<100&&player.food>55&&player.water>55)player.health=Math.min(100,player.health+dt*.13);
+ const ix=(isDown('d','arrowright')?1:0)-(isDown('a','arrowleft')?1:0);
+ const iz=(isDown('s','arrowdown')?1:0)-(isDown('w','arrowup')?1:0);
+ const iy=(isDown(' ')?1:0)-(isDown('shift','control')?1:0);
+ const mag=Math.hypot(ix,iz,iy)||1;
+ const boost=isDown('alt')&&player.energy>1?1.65:1;
+ const accel=17*boost;
+ player.vx+=(ix/mag*accel-player.vx*2.8)*dt;
+ player.vz+=(iz/mag*accel-player.vz*2.8)*dt;
+ player.vy+=(iy/mag*accel-player.vy*2.8)*dt;
+ if(!ix&&!iz&&!iy){player.vx*=Math.pow(.08,dt);player.vy*=Math.pow(.08,dt);player.vz*=Math.pow(.08,dt)}
+ const speed=Math.hypot(player.vx,player.vy,player.vz),max=boost>1?9.5:6.2;
+ if(speed>max){player.vx*=max/speed;player.vy*=max/speed;player.vz*=max/speed}
+ const nx=player.x+player.vx*dt,ny=player.y+player.vy*dt,nz=player.z+player.vz*dt;
+ if(!blocked(nx,player.y,player.z))player.x=nx;else player.vx=0;
+ if(!blocked(player.x,ny,player.z))player.y=clamp(ny,-1,18);else player.vy=0;
+ if(!blocked(player.x,player.y,nz))player.z=nz;else player.vz=0;
+ if(boost>1&&speed>3)player.energy=Math.max(0,player.energy-dt*5);else player.energy=Math.min(100,player.energy+dt*2.2);
+ player.heading=Math.atan2(player.vx,player.vz);
+ const target={x:player.x,y:player.y+5.4,z:player.z-9};
+ cam.x+=(target.x-cam.x)*Math.min(1,dt*3.5);cam.y+=(target.y-cam.y)*Math.min(1,dt*3.5);cam.z+=(target.z-cam.z)*Math.min(1,dt*3.5);
+ for(const t of threats){
+  const d=dist(player,t);t.alert=d<13;
+  if(t.alert){const dx=player.x-t.x,dy=player.y-t.y,dz=player.z-t.z,l=Math.hypot(dx,dy,dz)||1;t.vx+=(dx/l*2.1-t.vx*1.4)*dt;t.vy+=(dy/l*1.2-t.vy*1.4)*dt;t.vz+=(dz/l*2.1-t.vz*1.4)*dt}
+  else{t.cool-=dt;if(t.cool<=0){t.vx=rand(-.5,.5);t.vz=rand(-.5,.5);t.vy=rand(-.15,.15);t.cool=rand(2,5)}}
+  t.x+=t.vx*dt;t.y=clamp(t.y+t.vy*dt,.2,8);t.z+=t.vz*dt;
+  if(d<1.25){player.health=Math.max(0,player.health-dt*7);player.energy=Math.max(0,player.energy-dt*5)}
+ }
+ if(player.health<=0)finishRun(false);
+ if(elapsed>480)finishRun(true);
+ updateHud();
 }
-function blocked3D(x,y,z){
- const body={x:x-.28,y:y,z:z-.28,w:.56,h:1.25,d:.56};
- return colliders.some(o=>overlaps(body,o)&&body.y<o.y+o.h&&body.y+body.h>o.y);
+function blocked(x,y,z){
+ const r=player.radius;
+ for(const b of buildings){
+  if(y+1.2<b.y||y>b.y+b.h)continue;
+  const cx=clamp(x,b.x-b.w/2,b.x+b.w/2),cz=clamp(z,b.z-b.d/2,b.z+b.d/2);
+  if(Math.hypot(x-cx,z-cz)<r)return true;
+ }
+ return false;
 }
-function moveBy(dx,dz){
- const nx=player.x+dx,nz=player.z+dz;
- if(!blocked3D(nx,player.y,player.z)){player.x=nx;if(dx)player.facing=Math.sign(dx)}
- if(!blocked3D(player.x,player.y,nz))player.z=nz;
-}
-function jump(){if(player.grounded){player.vy=JUMP_SPEED;player.grounded=false}}
-function interact(){
- const nearby=interactables.filter(o=>!o.resolved).map(o=>({...o,distance:Math.hypot(player.x-o.x,player.z-o.z)})).sort((a,b)=>a.distance-b.distance)[0];
- if(!nearby||nearby.distance>2.1){log("Nothing nearby answers your call.");return}
- openInteraction(nearby.id);
-}
-function openInteraction(id){
- const item=interactables.find(o=>o.id===id);if(!item||item.resolved)return;
- const options=item.kind==="npc"?npcOptions(item):item.options;
- const detail=item.kind==="npc"?"Trust: "+item.trust+" · "+(item.memory||"No previous conversation."):item.description;
- const box=$("interaction");box.classList.remove("hidden");
- box.innerHTML="<strong>"+item.title+"</strong><p>"+detail+"</p><div class='row'>"+options.map((o,i)=>"<button data-choice='"+i+"'>"+o.label+"</button>").join("")+"</div>";
- box.querySelectorAll("[data-choice]").forEach(btn=>btn.onclick=()=>resolveInteraction(id,Number(btn.dataset.choice)));
-}
-function npcOptions(npc){
- if(npc.talks===0)return [
-  {label:"Offer help",trust:1,karma:1,result:npc.helpResult,memory:"You offered help."},
-  {label:"Ask what they know",trust:0,result:npc.infoResult,memory:"You asked about the area."},
-  {label:"Demand answers",trust:-1,karma:-1,result:npc.hostileResult,memory:"You treated them harshly."}
- ];
- return [
-  {label:"Ask how things stand",trust:1,result:npc.trust>0?npc.warmResult:npc.coldResult,memory:"You checked in again."},
-  {label:"End the conversation",trust:0,result:"You leave the conversation there.",memory:"You ended the conversation."}
- ];
-}
-function resolveInteraction(id,index){
- const item=interactables.find(o=>o.id===id);
- const options=item?.kind==="npc"?npcOptions(item):item?.options;
- const choice=options?.[index];if(!item||!choice)return;
- if(item.kind==="npc"){
-  item.trust=Math.max(-2,Math.min(3,item.trust+(choice.trust||0)));
-  item.memory=choice.memory;item.talks++;
-  item.resolved=item.talks>=2;
- }else item.resolved=true;
- life.karma=Math.max(-5,Math.min(8,life.karma+(choice.karma||0)));reputation+=choice.reputation||0;
- if(choice.item){inventory.push(choice.item);log("Collected: "+choice.item+".");}
- log(choice.result);
- if(item.kind==="npc")log(item.title+" will remember: "+item.memory);
- else log("Your choice is recorded in this life.");
- $("interaction").classList.add("hidden");
- if(item.id==="relic"){poi.found=true;$("objective").textContent="Found: A trace of this world.";$("finish").textContent="Continue";}
- const stats=$("gameStats");stats.innerHTML='<span class="stat">Karma: <b>'+life.karma+'</b></span><span class="stat">Reputation: <b>'+reputation+'</b></span><span class="stat">Steps: <b id="stepCount">'+steps+'</b></span>';
-}
-function log(t){const el=$("log");el.innerHTML+="<div>› "+t+"</div>";el.scrollTop=el.scrollHeight}
-window.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(k))keys[k]=true;if(k==="e")interact();if(k===" ")jump()});
-window.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false});
-window.addEventListener("blur",()=>{keys={}});
-document.querySelectorAll("[data-move]").forEach(b=>{const d=b.dataset.move,k=d==="up"?"arrowup":d==="down"?"arrowdown":d==="left"?"arrowleft":"arrowright";b.addEventListener("pointerdown",e=>{e.preventDefault();keys[k]=true});["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
-function rect(c,x,y,w,h,color){c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
 function project(x,y,z){
- // Orthographic 3D world -> 2D pixel-art screen. Height changes screen position,
- // while X/Z remain independent simulation axes.
- return {x:320+(x-camera.x)*CELL*16,y:200+(z-camera.z)*CELL*16-y*34};
+ // Isometric camera projection of continuous world-space XYZ coordinates.
+ const dx=x-cam.x,dz=z-cam.z,dy=y-cam.y;
+ const scale=Math.min(W,H)*.073;
+ const yaw=.68,pitch=.43;
+ const rx=dx*Math.cos(yaw)-dz*Math.sin(yaw);
+ const rz=dx*Math.sin(yaw)+dz*Math.cos(yaw);
+ return {x:W*.5+rx*scale,y:H*.5+rz*scale*Math.sin(pitch)-dy*scale*Math.cos(pitch),s:scale};
 }
-function draw(){
- const c=$("world").getContext("2d");c.clearRect(0,0,640,400);
- // Render ground cells in depth order; terrain elevation is real world data.
- for(let z=0;z<tiles.length;z++)for(let x=0;x<tiles[z].length;x++){
-  const t=tiles[z][x],wx=(x+.5)*CELL,wz=(z+.5)*CELL,p=project(wx,t.height,wz),size=CELL*16;
-  const col=t.kind===1?world.wall:t.kind===2?world.water:((x+z)%2?world.ground:world.alt);
-  rect(c,p.x-size/2,p.y-size/2,size,size,col);
-  if(t.height>0){
-   rect(c,p.x-size/2,p.y+size/2-2,size,Math.max(3,t.height*34), "#171322");
-   rect(c,p.x-size/2+5,p.y-size/2+5,size-10,4,"#ffffff22");
-  }else if(t.kind===0){
-   rect(c,p.x-size/2+5,p.y-size/2+7,3,3,"#ffffff22");
-   if((x*3+z*7)%11===0)rect(c,p.x+7,p.y+7,4,4,"#17222a66");
-  }
+function polygon(points,color,stroke){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=color;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}}
+function cube(b){
+ const x=b.x,y=b.y,z=b.z,w=b.w/2,d=b.d/2,h=b.h;
+ const pts=[[x-w,y,z-d],[x+w,y,z-d],[x+w,y,z+d],[x-w,y,z+d],[x-w,y+h,z-d],[x+w,y+h,z-d],[x+w,y+h,z+d],[x-w,y+h,z+d]].map(p=>project(...p));
+ polygon([pts[0],pts[1],pts[5],pts[4]],'#39464a');
+ polygon([pts[1],pts[2],pts[6],pts[5]],'#4b5b5c');
+ polygon([pts[2],pts[3],pts[7],pts[6]],'#303c42');
+ polygon([pts[4],pts[5],pts[6],pts[7]],b.roof||b.color);
+ const win=project(x-w*.45,y+h*.55,z-d-.02);ctx.fillStyle='#b1a17a';ctx.fillRect(win.x-2,win.y-3,4,6);
+}
+function drawGround(){
+ ctx.fillStyle='#19272a';ctx.fillRect(0,0,W,H);
+ const range=18;
+ for(let x=-range;x<=range;x++)for(let z=-range;z<=range;z++){
+  const wx=Math.floor(player.x/5)*5+x*5,wz=Math.floor(player.z/5)*5+z*5;
+  const a=project(wx,0,wz),b=project(wx+5,0,wz),c=project(wx+5,0,wz+5),d=project(wx,0,wz+5);
+  const shade=((Math.floor(wx/5)+Math.floor(wz/5))&1)?'#263532':'#293a35';
+  polygon([a,b,c,d],shade,'#31443d');
  }
- // Sprite props are 2D billboards anchored to 3D positions.
- interactables.filter(o=>!o.resolved).forEach(o=>{
-  const p=project(o.x,o.y,o.z);
-  if(o.kind==="npc"){
-   const coat=o.id==="npc-mara"?"#a85c4f":"#587d68";
-   rect(c,p.x-7,p.y-2,14,15,coat);rect(c,p.x-6,p.y-14,12,12,"#d9b18d");
-   rect(c,p.x-8,p.y-17,16,5,o.id==="npc-mara"?"#49364a":"#343c38");
-   rect(c,p.x-3,p.y-8,2,2,"#24202a");rect(c,p.x+2,p.y-8,2,2,"#24202a");
-  }else{
-   const col=o.id==="relic"?world.accent:o.id==="pack"?"#b98a55":"#b9b4a6";
-   rect(c,p.x-6,p.y-11,12,13,col);rect(c,p.x-9,p.y-14,18,4,"#fff2bd");
-  }
- });
- const p=project(player.x,player.y,player.z);
- const moving=!!(keys.d||keys.arrowright||keys.a||keys.arrowleft||keys.s||keys.arrowdown||keys.w||keys.arrowup);
- const bob=moving&&player.grounded?Math.floor(Math.sin(walkTime*13)*2):0;
- // Low-resolution animated adventurer sprite; all animation remains 2D.
- rect(c,p.x-8,p.y-1+bob,16,13,"#252238");
- rect(c,p.x-6,p.y-13+bob,12,11,"#e9c5a0");
- rect(c,p.x-8,p.y-16+bob,16,5,"#d7d8df");
- rect(c,p.x+(player.facing<0?-5:3),p.y-9+bob,2,2,"#222");
- rect(c,p.x-6,p.y+11+bob,4,4,"#e9c5a0");rect(c,p.x+3,p.y+11+bob,4,4,"#e9c5a0");
- // Tiny height shadow makes jumping and raised ground readable without 3D models.
- rect(c,p.x-8,p.y+16,16,3,"#11182788");
 }
+function drawEntity(x,y,z,kind){
+ const p=project(x,y,z),s=clamp(p.s*.22,3,10);
+ if(kind==='loot'){
+  polygon([{x:p.x,y:p.y-s},{x:p.x+s,y:p.y-s*.45},{x:p.x,y:p.y+s*.1},{x:p.x-s,y:p.y-s*.45}], '#d6b978','#f0d99c');
+  ctx.fillStyle='#715e3b';ctx.fillRect(p.x-s*.35,p.y-s*.3,s*.7,s*.45);
+ }else if(kind==='threat'){
+  ctx.fillStyle='#11191b';ctx.fillRect(p.x-s*.7,p.y-s*2,s*1.4,s*2.2);
+  ctx.fillStyle='#c1a47b';ctx.fillRect(p.x-s*.35,p.y-s*2.2,s*.7,s*.55);
+  ctx.fillStyle='#d47c70';ctx.fillRect(p.x-s*.3,p.y-s*1.8,s*.16,s*.12);ctx.fillRect(p.x+s*.15,p.y-s*1.8,s*.16,s*.12);
+ }else{
+  ctx.fillStyle=kind==='tree'?'#516d50':kind==='wreck'?'#6c6251':'#a99b72';
+  ctx.fillRect(p.x-s*.3,p.y-s*1.8,s*.6,s*1.8);
+  if(kind==='tree'){ctx.fillStyle='#58795a';ctx.fillRect(p.x-s,p.y-s*2.5,s*2,s*1.2)}
+ }
+}
+function render(){
+ drawGround();
+ const visibleBuildings=buildings.filter(b=>Math.abs(b.x-player.x)<65&&Math.abs(b.z-player.z)<65);
+ const drawables=[...visibleBuildings.map(b=>({depth:b.x+b.z,kind:'building',v:b})),...decor.filter(o=>Math.abs(o.x-player.x)<55&&Math.abs(o.z-player.z)<55).map(o=>({depth:o.x+o.z,kind:'decor',v:o})),...loot.filter(o=>!o.taken&&dist(player,o)<55).map(o=>({depth:o.x+o.z,kind:'loot',v:o})),...threats.filter(o=>dist(player,o)<65).map(o=>({depth:o.x+o.z,kind:'threat',v:o}))];
+ drawables.sort((a,b)=>a.depth-b.depth);
+ for(const d of drawables){if(d.kind==='building')cube(d.v);else drawEntity(d.v.x,d.v.y,d.v.z,d.kind==='decor'?d.v.kind:d.kind)}
+ // Player is a small 2.5D sprite anchored to the true 3D position.
+ const p=project(player.x,player.y,player.z),s=clamp(p.s*.28,5,12);
+ ctx.fillStyle='#101719';ctx.fillRect(p.x-s*.55,p.y-s*1.7,s*1.1,s*1.8);
+ ctx.fillStyle='#d7c59b';ctx.fillRect(p.x-s*.4,p.y-s*2.15,s*.8,s*.65);
+ ctx.fillStyle='#9eaa91';ctx.fillRect(p.x-s*.65,p.y-s*1.65,s*1.3,s*.7);
+ ctx.fillStyle='#e4d5a9';ctx.fillRect(p.x-s*.2,p.y-s*2.0,s*.13,s*.12);ctx.fillRect(p.x+s*.12,p.y-s*2.0,s*.13,s*.12);
+ // Small altitude marker and crosshair.
+ ctx.strokeStyle='#d6b97888';ctx.beginPath();ctx.arc(p.x,p.y,Math.max(5,s*.9),0,Math.PI*2);ctx.stroke();
+ ctx.fillStyle='#d6b978';ctx.font='10px monospace';ctx.fillText('ALT '+player.y.toFixed(1),W-82,H-18);
+}
+function nearestLoot(){let best=null,bd=2.2;for(const o of loot)if(!o.taken){const d=dist(player,o);if(d<bd){best=o;bd=d}}return best}
+function scavenge(){
+ if(!playing||paused)return;
+ const o=nearestLoot();if(!o){log('Nothing within reach. Move closer in all three dimensions.');return}
+ o.taken=true;player.inventory.push(o.type);log('Found: '+itemDefs[o.type].name+'.');$('status').textContent='You found something useful.';updateHud();
+}
+function openInventory(){
+ if(!playing)return;
+ const card=$('inventoryCard'),list=$('inventoryList');list.innerHTML='';
+ if(!player.inventory.length)list.textContent='Your pack is empty. Search the district for supplies.';
+ player.inventory.forEach((id,i)=>{const b=document.createElement('button');b.textContent=(i===selected?'▶ ':'')+itemDefs[id].name;b.style.display='block';b.style.width='100%';b.style.margin='5px 0';b.onclick=()=>{selected=i;openInventory()};list.appendChild(b)});
+ $('selectedInfo').textContent=player.inventory.length?itemDefs[player.inventory[selected]].desc+' Press USE ITEM or U.':'Nothing selected.';
+ overlay.classList.remove('hidden');card.classList.remove('hidden');$('startCard').classList.add('hidden');$('pauseCard').classList.add('hidden');$('endCard').classList.add('hidden');paused=true;
+}
+function useSelected(){
+ if(!playing||!player.inventory.length){log('Your pack has nothing usable.');return}
+ selected=clamp(selected,0,player.inventory.length-1);
+ const id=player.inventory[selected],it=itemDefs[id],key=it.kind;
+ if((key==='water'&&player.water>=99)||(key==='food'&&player.food>=99)||(key==='health'&&player.health>=99)||(key==='energy'&&player.energy>=99)){log('You do not need that just now.');return}
+ player[key==='water'?'water':key==='food'?'food':key==='health'?'health':'energy']=Math.min(100,player[key==='water'?'water':key==='food'?'food':key==='health'?'health':'energy']+it.amount);
+ player.inventory.splice(selected,1);selected=clamp(selected,0,Math.max(0,player.inventory.length-1));log('Used '+it.name+'.');updateHud();if(!$('inventoryCard').classList.contains('hidden'))openInventory();
+}
+function updateHud(){
+ for(const [id,val] of [['health',player.health],['food',player.food],['water',player.water],['energy',player.energy]]){const el=$(id);el.style.width=clamp(val,0,100)+'%';el.className='fill'+(val<25?' low':val<50?' warn':'')}
+ $('inventoryBtn').textContent='PACK ('+player.inventory.length+')';
+ const near=nearestLoot();const closeThreat=threats.some(t=>dist(player,t)<9);
+ $('nearby').textContent=closeThreat?'A wandering presence is close. Keep your distance.':near?'A supply is close. Press E to collect it.':'WASD move · Space rise · Shift sink · E scavenge';
+ $('status').textContent='DAY '+day+' · '+Math.floor(elapsed%60)+'s into this run · altitude '+player.y.toFixed(1);
+}
+function finishRun(survived){
+ if(dead)return;dead=true;playing=false;paused=true;
+ $('endTitle').textContent=survived?'You made it through the day.':'The district goes quiet.';
+ $('endText').textContent='Time survived: '+Math.floor(elapsed)+' seconds. Supplies carried: '+player.inventory.length+'. Health remaining: '+Math.floor(player.health)+'. The district will be different next time.';
+ overlay.classList.remove('hidden');$('endCard').classList.remove('hidden');$('startCard').classList.add('hidden');$('inventoryCard').classList.add('hidden');$('pauseCard').classList.add('hidden');
+}
+function togglePause(){if(!playing||dead)return;paused=!paused;overlay.classList.toggle('hidden',!paused);$('pauseCard').classList.toggle('hidden',!paused);$('startCard').classList.add('hidden');$('inventoryCard').classList.add('hidden');$('endCard').classList.add('hidden')}
 function frame(ts){
- if(!lastFrame)lastFrame=ts;
- const dt=Math.min((ts-lastFrame)/1000,.05);lastFrame=ts;
- if(!$("game").classList.contains("hidden")){
-  let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
-  let dz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
-  const moving=!!(dx||dz);
-  if(moving){
-   const len=Math.hypot(dx,dz);dx=dx/len*MOVE_SPEED*dt;dz=dz/len*MOVE_SPEED*dt;
-   moveBy(dx,dz);walked+=Math.hypot(dx,dz);walkTime+=dt;
-   const next=Math.floor(walked/1.5);
-   if(next>steps){steps=next;const count=$("stepCount");if(count)count.textContent=steps}
-  }
-  // Vertical physics: gravity, jumping, and terrain support are simulated in world space.
-  player.vy-=GRAVITY*dt;player.y+=player.vy*dt;
-  const floor=terrainHeight(player.x,player.z);
-  if(player.y<=floor){player.y=floor;player.vy=0;player.grounded=true}
-  else player.grounded=false;
-  camera.x+=(player.x-camera.x)*Math.min(1,dt*5);
-  camera.z+=(player.z-camera.z)*Math.min(1,dt*5);
-  if(!poi.found&&Math.hypot(player.x-poi.x,player.z-poi.z)<.85&&Math.abs(player.y-poi.y)<1.2){
-   $("objective").textContent="Nearby: "+(world.type==="fantasy"?"Old standing stone":world.type==="ash"?"Signal beacon":"Coral arch")+". Press E to investigate.";
-  }
-  draw();
- }
- requestAnimationFrame(frame);
+ if(!playing||dead)return;if(!last)last=ts;const dt=Math.min((ts-last)/1000,.04);last=ts;
+ if(!paused){update(dt);render()}requestAnimationFrame(frame);
 }
-requestAnimationFrame(frame);
-$("fullscreenGame").onclick=enterFullscreen;$("restart").onclick=begin;$("finish").onclick=()=>{if(poi.found){$("endingTitle").textContent="A small discovery."; $("endingText").textContent="You found a trace of something in "+world.title+". There is much more beyond this little place — other worlds, other lives, and questions still unanswered.";}else{$("endingTitle").textContent="The journey pauses."; $("endingText").textContent="You leave "+world.title+" unexplored for now. The next life is still waiting.";}show("ending")};
-$("again").onclick=begin;$("home").onclick=()=>show("title");
-function enterFullscreen(){const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen){el.requestFullscreen().catch(()=>{});}}
-
+$('startBtn').onclick=reset;$('restartBtn').onclick=reset;$('inventoryBtn').onclick=openInventory;$('useBtn').onclick=useSelected;$('closeInventory').onclick=()=>{overlay.classList.add('hidden');$('inventoryCard').classList.add('hidden');paused=false;last=0};$('pauseBtn').onclick=togglePause;$('resumeBtn').onclick=()=>{paused=false;overlay.classList.add('hidden');$('pauseCard').classList.add('hidden');last=0};
+render();
 })();
 </script>
 </body>
