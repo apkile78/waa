@@ -45,7 +45,7 @@ p{color:#b9c7c1;line-height:1.65}.kicker{font-size:10px;letter-spacing:.2em;colo
 </style>
 </head>
 <body>
-<canvas id="view" aria-label="A small 2.5D survival world"></canvas>
+<canvas id="view" aria-label="An isometric pixel-art survival world"></canvas>
 <div class="hud">
  <div class="top">
   <div class="brand">AFTERLIGHT<small>FREE-FLOAT SURVIVAL // DAY 01</small></div>
@@ -95,14 +95,14 @@ p{color:#b9c7c1;line-height:1.65}.kicker{font-size:10px;letter-spacing:.2em;colo
   <p>A compact survival sandbox inspired by the open-ended scavenging and uncertainty of classic survival roguelikes. You are not locked to a grid, a floor, or a fixed route. Drift through a small abandoned district, search for useful things, and manage your needs.</p>
   <hr class="rule">
   <div class="controls">
-   <div><b>W A S D / ARROWS</b><br>Up, left, down, right on screen</div>
+   <div><b>W A S D / ARROWS</b><br>Move up, left, down, right on the isometric screen</div>
    <div><b>SPACE / SHIFT</b><br>Rise / sink vertically</div>
    <div><b>E</b><br>Scavenge nearby supplies</div>
    <div><b>I / U</b><br>Pack / use selected item</div>
    <div><b>E</b><br>Scavenge nearby supplies</div>
    <div><b>ESC</b><br>Pause</div>
   </div>
-  <p class="kicker">Hidden grid · straight top-down movement · Space / Shift control height</p>
+  <p class="kicker">Hidden grid · isometric world · Space / Shift control height</p>
   <button id="startBtn">ENTER THE DISTRICT</button>
  </div>
  <div class="card hidden" id="inventoryCard">
@@ -190,8 +190,12 @@ function update(dt){
  const hungry=player.food<12,thirsty=player.water<12;
  if(hungry||thirsty)player.health=Math.max(0,player.health-dt*(thirsty?1.2:.55));
  else if(player.health<100&&player.food>55&&player.water>55)player.health=Math.min(100,player.health+dt*.13);
- const ix=(isDown('d','arrowright')?1:0)-(isDown('a','arrowleft')?1:0);
- const iz=(isDown('s','arrowdown')?1:0)-(isDown('w','arrowup')?1:0);
+ // Map screen directions onto the isometric ground plane:
+ // W = (-X,-Z), S = (+X,+Z), A = (-X,+Z), D = (+X,-Z).
+ const right=(isDown('d','arrowright')?1:0),left=(isDown('a','arrowleft')?1:0);
+ const down=(isDown('s','arrowdown')?1:0),up=(isDown('w','arrowup')?1:0);
+ const ix=right-left+down-up;
+ const iz=left-right+down-up;
  const iy=(isDown(' ')?1:0)-(isDown('shift','control')?1:0);
  const mag=Math.hypot(ix,iz,iy)||1;
  const boost=isDown('alt')&&player.energy>1?1.65:1;
@@ -232,20 +236,26 @@ function blocked(x,y,z){
  return false;
 }
 function project(x,y,z){
- // Straight top-down map: world X is screen left/right, world Z is screen up/down.
- // World Y is height and lifts sprites/buildings on screen without rotating the map.
+ // Isometric projection: X-Z form the ground diamond; Y is true vertical height.
  const scale=Math.min(W,H)*.055;
- return {x:W*.5+(x-cam.x)*scale,y:H*.5+(z-cam.z)*scale-(y-cam.y)*scale*1.35,s:scale};
+ const dx=x-cam.x,dz=z-cam.z,dy=y-cam.y;
+ return {x:W*.5+(dx-dz)*scale,y:H*.5+(dx+dz)*scale*.5-dy*scale*1.35,s:scale};
 }
 function polygon(points,color,stroke){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=color;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}}
 function cube(b){
- // Buildings are drawn as clean top-down footprints; no visible floor grid or isometric skew.
- const a=project(b.x-b.w/2,0,b.z-b.d/2),c=project(b.x+b.w/2,0,b.z+b.d/2);
- const x=Math.round(a.x),y=Math.round(a.y),w=Math.max(2,Math.round(c.x-a.x)),h=Math.max(2,Math.round(c.y-a.y));
- ctx.fillStyle='#172126';ctx.fillRect(x-3,y-3,w+6,h+6);
- ctx.fillStyle=b.color;ctx.fillRect(x,y,w,h);
- ctx.fillStyle=b.roof||'#7a776a';ctx.fillRect(x+2,y+2,Math.max(1,w-4),Math.max(1,h-4));
- ctx.fillStyle='#29363a';ctx.fillRect(x+Math.floor(w*.42),y+Math.floor(h*.42),Math.max(3,Math.floor(w*.16)),Math.max(3,Math.floor(h*.16)));
+ // Isometric building: two visible wall faces and a roof diamond, with crisp pixel edges.
+ const x0=b.x-b.w/2,x1=b.x+b.w/2,z0=b.z-b.d/2,z1=b.z+b.d/2;
+ const A=project(x0,0,z0),B=project(x1,0,z0),C=project(x1,0,z1),D=project(x0,0,z1);
+ const lift=b.h*b.w*0+ b.h*project(0,0,0).s*1.35;
+ const T=(p)=>({x:p.x,y:p.y-lift});
+ const a=T(A),bb=T(B),cc=T(C),d=T(D);
+ ctx.fillStyle='#172126';
+ polygon([A,B,C,D].map(p=>({x:p.x+2,y:p.y+3})),'#172126');
+ polygon([B,C,cc,bb],'#303b3d','#182326');
+ polygon([C,D,d,cc],'#3d4948','#182326');
+ polygon([a,bb,cc,d],b.roof||'#7a776a','#1a2528');
+ // A few restrained roof pixels give the structures a deliberate pixel-art finish.
+ ctx.fillStyle='#9a9279';ctx.fillRect(Math.round((a.x+cc.x)/2)-2,Math.round((a.y+cc.y)/2)-1,4,2);
 }
 function drawGround(){
  // Continuous ground color: the underlying coordinate grid is intentionally invisible.
