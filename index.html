@@ -175,13 +175,13 @@ function update(dt){
  player.vz+=(iz/mag*accel-player.vz*2.8)*dt;
  player.vy+=(iy/mag*accel-player.vy*2.8)*dt;
  if(!ix&&!iz&&!iy){player.vx*=Math.pow(.08,dt);player.vy*=Math.pow(.08,dt);player.vz*=Math.pow(.08,dt)}
- const speed=Math.hypot(player.vx,player.vy,player.vz),max=boost?9.5:6.2;
+ const speed=Math.hypot(player.vx,player.vy,player.vz),max=boost>1?9.5:6.2;
  if(speed>max){player.vx*=max/speed;player.vy*=max/speed;player.vz*=max/speed}
  const nx=player.x+player.vx*dt,ny=player.y+player.vy*dt,nz=player.z+player.vz*dt;
  if(!blocked(nx,player.y,player.z))player.x=nx;else player.vx=0;
  if(!blocked(player.x,ny,player.z))player.y=clamp(ny,-1,18);else player.vy=0;
  if(!blocked(player.x,player.y,nz))player.z=nz;else player.vz=0;
- if(boost&&speed>3)player.energy=Math.max(0,player.energy-dt*5);else player.energy=Math.min(100,player.energy+dt*2.2);
+ if(boost>1&&speed>3)player.energy=Math.max(0,player.energy-dt*5);else player.energy=Math.min(100,player.energy+dt*2.2);
  player.heading=Math.atan2(player.vx,player.vz);
  const target={x:player.x,y:player.y+5.4,z:player.z-9};
  cam.x+=(target.x-cam.x)*Math.min(1,dt*3.5);cam.y+=(target.y-cam.y)*Math.min(1,dt*3.5);cam.z+=(target.z-cam.z)*Math.min(1,dt*3.5);
@@ -219,7 +219,7 @@ function cube(b){
  const x=b.x,y=b.y,z=b.z,w=b.w/2,d=b.d/2,h=b.h;
  const pts=[[x-w,y,z-d],[x+w,y,z-d],[x+w,y,z+d],[x-w,y,z+d],[x-w,y+h,z-d],[x+w,y+h,z-d],[x+w,y+h,z+d],[x-w,y+h,z+d]].map(p=>project(...p));
  polygon([pts[0],pts[1],pts[5],pts[4]],'#39464a');
- polygon([pts[1],pts[2],pts[6],pts[5],'#000'], '#4b5b5c');
+ polygon([pts[1],pts[2],pts[6],pts[5]],'#4b5b5c');
  polygon([pts[2],pts[3],pts[7],pts[6]],'#303c42');
  polygon([pts[4],pts[5],pts[6],pts[7]],b.roof||b.color);
  const win=project(x-w*.45,y+h*.55,z-d-.02);ctx.fillStyle='#b1a17a';ctx.fillRect(win.x-2,win.y-3,4,6);
@@ -305,7 +305,7 @@ function frame(ts){
  if(!playing||dead)return;if(!last)last=ts;const dt=Math.min((ts-last)/1000,.04);last=ts;
  if(!paused){update(dt);render()}requestAnimationFrame(frame);
 }
-$('startBtn').onclick=reset;$('restartBtn').onclick=reset;$('inventoryBtn').onclick=openInventory;$('useBtn').onclick=useSelected;$('closeInventory').onclick=()=>{overlay.classList.add('hidden');$('inventoryCard').classList.add('hidden');paused=false;last=0;requestAnimationFrame(frame)};$('pauseBtn').onclick=togglePause;$('resumeBtn').onclick=()=>{paused=false;overlay.classList.add('hidden');$('pauseCard').classList.add('hidden');last=0;requestAnimationFrame(frame)};
+$('startBtn').onclick=reset;$('restartBtn').onclick=reset;$('inventoryBtn').onclick=openInventory;$('useBtn').onclick=useSelected;$('closeInventory').onclick=()=>{overlay.classList.add('hidden');$('inventoryCard').classList.add('hidden');paused=false;last=0};$('pauseBtn').onclick=togglePause;$('resumeBtn').onclick=()=>{paused=false;overlay.classList.add('hidden');$('pauseCard').classList.add('hidden');last=0};
 render();
 })();
 </script>
