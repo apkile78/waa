@@ -181,13 +181,13 @@ function rect(c,x,y,w,h,color){c.fillStyle=color;c.fillRect(Math.round(x),Math.r
 function project(x,y,z){
  // Orthographic 3D world -> 2D pixel-art screen. Height changes screen position,
  // while X/Z remain independent simulation axes.
- return {x:320+(x-camera.x)*CELL*18,y:200+(z-camera.z)*CELL*18-y*34};
+ return {x:320+(x-camera.x)*CELL*16,y:200+(z-camera.z)*CELL*16-y*34};
 }
 function draw(){
  const c=$("world").getContext("2d");c.clearRect(0,0,640,400);
  // Render ground cells in depth order; terrain elevation is real world data.
  for(let z=0;z<tiles.length;z++)for(let x=0;x<tiles[z].length;x++){
-  const t=tiles[z][x],wx=(x+.5)*CELL,wz=(z+.5)*CELL,p=project(wx,t.height,wz),size=CELL*18;
+  const t=tiles[z][x],wx=(x+.5)*CELL,wz=(z+.5)*CELL,p=project(wx,t.height,wz),size=CELL*16;
   const col=t.kind===1?world.wall:t.kind===2?world.water:((x+z)%2?world.ground:world.alt);
   rect(c,p.x-size/2,p.y-size/2,size,size,col);
   if(t.height>0){
