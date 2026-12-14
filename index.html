@@ -277,7 +277,8 @@ function render(){
  const visibleBuildings=buildings.filter(b=>Math.abs(b.x-player.x)<65&&Math.abs(b.z-player.z)<65);
  const drawables=[...visibleBuildings.map(b=>({depth:b.x+b.z,kind:'building',v:b})),...decor.filter(o=>Math.abs(o.x-player.x)<55&&Math.abs(o.z-player.z)<55).map(o=>({depth:o.x+o.z,kind:'decor',v:o})),...loot.filter(o=>!o.taken&&dist(player,o)<55).map(o=>({depth:o.x+o.z,kind:'loot',v:o})),...threats.filter(o=>dist(player,o)<65).map(o=>({depth:o.x+o.z,kind:'threat',v:o}))];
  // Sort by camera-space depth (far objects first), not world X+Z. This keeps walls and props in the right visual order.
- drawables.forEach(d=>{const v=d.v;d.depth=v.x*Math.sin(.68)+v.z*Math.cos(.68)});drawables.sort((a,b)=>b.depth-a.depth);
+ // Top-down depth order follows screen vertical position (world Z).
+ drawables.forEach(d=>{d.depth=d.v.z});drawables.sort((a,b)=>a.depth-b.depth);
  for(const d of drawables){if(d.kind==='building')cube(d.v);else drawEntity(d.v.x,d.v.y,d.v.z,d.kind==='decor'?d.v.kind:d.kind)}
  // Pixel-art survivor sprite, built from a small fixed pixel map and scaled with nearest-neighbor rendering.
  const p=project(player.x,player.y,player.z),px=Math.round(p.x),py=Math.round(p.y),unit=Math.max(2,Math.round(p.s*.16));
