@@ -95,14 +95,14 @@ p{color:#b9c7c1;line-height:1.65}.kicker{font-size:10px;letter-spacing:.2em;colo
   <p>A compact survival sandbox inspired by the open-ended scavenging and uncertainty of classic survival roguelikes. You are not locked to a grid, a floor, or a fixed route. Drift through a small abandoned district, search for useful things, and manage your needs.</p>
   <hr class="rule">
   <div class="controls">
-   <div><b>W A S D</b><br>Move on the ground plane</div>
-   <div><b>SPACE / SHIFT</b><br>Rise / sink freely</div>
+   <div><b>W A S D / ARROWS</b><br>Up, left, down, right on screen</div>
+   <div><b>SPACE / SHIFT</b><br>Rise / sink vertically</div>
    <div><b>E</b><br>Scavenge nearby supplies</div>
    <div><b>I / U</b><br>Pack / use selected item</div>
-   <div><b>ARROWS</b><br>Also move on the ground plane</div>
+   <div><b>E</b><br>Scavenge nearby supplies</div>
    <div><b>ESC</b><br>Pause</div>
   </div>
-  <p class="kicker">No grid movement · no gravity · continuous 3D coordinates</p>
+  <p class="kicker">Hidden grid · straight top-down movement · Space / Shift control height</p>
   <button id="startBtn">ENTER THE DISTRICT</button>
  </div>
  <div class="card hidden" id="inventoryCard">
@@ -208,7 +208,7 @@ function update(dt){
  if(!blocked(player.x,player.y,nz))player.z=nz;else player.vz=0;
  if(boost>1&&speed>3)player.energy=Math.max(0,player.energy-dt*5);else player.energy=Math.min(100,player.energy+dt*2.2);
  player.heading=Math.atan2(player.vx,player.vz);
- const target={x:player.x,y:player.y+5.4,z:player.z-9};
+ const target={x:player.x,y:0,z:player.z};
  cam.x+=(target.x-cam.x)*Math.min(1,dt*3.5);cam.y+=(target.y-cam.y)*Math.min(1,dt*3.5);cam.z+=(target.z-cam.z)*Math.min(1,dt*3.5);
  for(const t of threats){
   const d=dist(player,t);t.alert=d<13;
@@ -232,32 +232,29 @@ function blocked(x,y,z){
  return false;
 }
 function project(x,y,z){
- // Isometric camera projection of continuous world-space XYZ coordinates.
- const dx=x-cam.x,dz=z-cam.z,dy=y-cam.y;
- const scale=Math.min(W,H)*.073;
- const yaw=.68,pitch=.43;
- const rx=dx*Math.cos(yaw)-dz*Math.sin(yaw);
- const rz=dx*Math.sin(yaw)+dz*Math.cos(yaw);
- return {x:W*.5+rx*scale,y:H*.5+rz*scale*Math.sin(pitch)-dy*scale*Math.cos(pitch),s:scale};
+ // Straight top-down map: world X is screen left/right, world Z is screen up/down.
+ // World Y is height and lifts sprites/buildings on screen without rotating the map.
+ const scale=Math.min(W,H)*.055;
+ return {x:W*.5+(x-cam.x)*scale,y:H*.5+(z-cam.z)*scale-(y-cam.y)*scale*1.35,s:scale};
 }
 function polygon(points,color,stroke){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=color;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}}
 function cube(b){
- const x=b.x,y=b.y,z=b.z,w=b.w/2,d=b.d/2,h=b.h;
- const pts=[[x-w,y,z-d],[x+w,y,z-d],[x+w,y,z+d],[x-w,y,z+d],[x-w,y+h,z-d],[x+w,y+h,z-d],[x+w,y+h,z+d],[x-w,y+h,z+d]].map(p=>project(...p));
- polygon([pts[0],pts[1],pts[5],pts[4]],'#39464a');
- polygon([pts[1],pts[2],pts[6],pts[5]],'#4b5b5c');
- polygon([pts[2],pts[3],pts[7],pts[6]],'#303c42');
- polygon([pts[4],pts[5],pts[6],pts[7]],b.roof||b.color);
- const win=project(x-w*.45,y+h*.55,z-d-.02);ctx.fillStyle='#b1a17a';ctx.fillRect(win.x-2,win.y-3,4,6);
+ // Buildings are drawn as clean top-down footprints; no visible floor grid or isometric skew.
+ const a=project(b.x-b.w/2,0,b.z-b.d/2),c=project(b.x+b.w/2,0,b.z+b.d/2);
+ const x=Math.round(a.x),y=Math.round(a.y),w=Math.max(2,Math.round(c.x-a.x)),h=Math.max(2,Math.round(c.y-a.y));
+ ctx.fillStyle='#172126';ctx.fillRect(x-3,y-3,w+6,h+6);
+ ctx.fillStyle=b.color;ctx.fillRect(x,y,w,h);
+ ctx.fillStyle=b.roof||'#7a776a';ctx.fillRect(x+2,y+2,Math.max(1,w-4),Math.max(1,h-4));
+ ctx.fillStyle='#29363a';ctx.fillRect(x+Math.floor(w*.42),y+Math.floor(h*.42),Math.max(3,Math.floor(w*.16)),Math.max(3,Math.floor(h*.16)));
 }
 function drawGround(){
- ctx.fillStyle='#19272a';ctx.fillRect(0,0,W,H);
- const range=18;
- for(let x=-range;x<=range;x++)for(let z=-range;z<=range;z++){
-  const wx=Math.floor(player.x/5)*5+x*5,wz=Math.floor(player.z/5)*5+z*5;
-  const a=project(wx,0,wz),b=project(wx+5,0,wz),c=project(wx+5,0,wz+5),d=project(wx,0,wz+5);
-  const shade=((Math.floor(wx/5)+Math.floor(wz/5))&1)?'#263532':'#293a35';
-  polygon([a,b,c,d],shade,'#31443d');
+ // Continuous ground color: the underlying coordinate grid is intentionally invisible.
+ ctx.fillStyle='#263631';ctx.fillRect(0,0,W,H);
+ // Sparse pixel-sized ground flecks add texture without drawing tile or grid boundaries.
+ const step=19;
+ for(let x=0;x<W;x+=step)for(let y=0;y<H;y+=step){
+  const n=(Math.imul(x+17,374761393)^Math.imul(y+31,668265263))>>>0;
+  if(n%7===0){ctx.fillStyle=n%2?'#2b3b35':'#22312e';ctx.fillRect(x,y,2,2)}
  }
 }
 function drawEntity(x,y,z,kind){
@@ -282,20 +279,26 @@ function render(){
  // Sort by camera-space depth (far objects first), not world X+Z. This keeps walls and props in the right visual order.
  drawables.forEach(d=>{const v=d.v;d.depth=v.x*Math.sin(.68)+v.z*Math.cos(.68)});drawables.sort((a,b)=>b.depth-a.depth);
  for(const d of drawables){if(d.kind==='building')cube(d.v);else drawEntity(d.v.x,d.v.y,d.v.z,d.kind==='decor'?d.v.kind:d.kind)}
- // Player is a small 2.5D sprite anchored to the true 3D position.
- const p=project(player.x,player.y,player.z),s=Math.round(clamp(p.s*.42,7,13)),px=Math.round(p.x),py=Math.round(p.y);
- // Crisp, high-contrast 8-bit survivor sprite. The bright outline keeps the avatar readable over every surface.
- ctx.fillStyle='#101719';ctx.fillRect(px-s,py-2,s*2,3);
- ctx.fillStyle='#d6b978';ctx.fillRect(px-s+1,py-1,s*2-2,2);
- ctx.fillStyle='#101719';ctx.fillRect(px-s*.72,py-s*2.8,s*1.44,s*2.8);
- ctx.fillStyle='#d7c59b';ctx.fillRect(px-s*.48,py-s*3.5,s*.96,s*.95);
- ctx.fillStyle='#263a3a';ctx.fillRect(px-s*.68,py-s*2.55,s*1.36,s*1.45);
- ctx.fillStyle='#9eaa91';ctx.fillRect(px-s*.88,py-s*2.45,s*.42,s*1.35);ctx.fillRect(px+s*.46,py-s*2.45,s*.42,s*1.35);
- ctx.fillStyle='#d6b978';ctx.fillRect(px-s*.36,py-s*3.18,s*.18,s*.13);ctx.fillRect(px+s*.18,py-s*3.18,s*.18,s*.13);
- ctx.fillStyle='#101719';ctx.fillRect(px-s*.62,py-s*.72,s*.48,s*.72);ctx.fillRect(px+s*.14,py-s*.72,s*.48,s*.72);
- ctx.fillStyle='#e8ddb9';ctx.fillRect(px-s*.9,py-s*3.55,s*1.8,1);
- // Small altitude marker and crosshair.
- ctx.strokeStyle='#d6b97888';ctx.beginPath();ctx.arc(p.x,p.y,Math.max(5,s*.9),0,Math.PI*2);ctx.stroke();
+ // Pixel-art survivor sprite, built from a small fixed pixel map and scaled with nearest-neighbor rendering.
+ const p=project(player.x,player.y,player.z),px=Math.round(p.x),py=Math.round(p.y),unit=Math.max(2,Math.round(p.s*.16));
+ const sprite=[
+  '....KKKK....',
+  '...KSSSSK...',
+  '...KSSSSK...',
+  '....KKKK....',
+  '..DDDDDDDD..',
+  '.DDBBBBBBDD.',
+  '.DDBBBBBBDD.',
+  '..DBBBBBBD..',
+  '...BBBBBB...',
+  '...BB..BB...',
+  '...BB..BB...',
+  '..KK....KK..'
+ ];
+ const palette={K:'#11191b',S:'#d7c59b',D:'#9eaa91',B:'#354b49'};
+ const sw=sprite[0].length*unit,sh=sprite.length*unit;
+ sprite.forEach((row,ry)=>[...row].forEach((cell,rx)=>{if(palette[cell]){ctx.fillStyle=palette[cell];ctx.fillRect(px-sw/2+rx*unit,py-sh+ry*unit,unit,unit)}}));
+ // Small altitude readout; no crosshair or tile grid.
  ctx.fillStyle='#d6b978';ctx.font='10px monospace';ctx.fillText('ALT '+player.y.toFixed(1),W-82,H-18);
 }
 function nearestLoot(){let best=null,bd=2.2;for(const o of loot)if(!o.taken){const d=dist(player,o);if(d<bd){best=o;bd=d}}return best}
@@ -324,7 +327,7 @@ function updateHud(){
  for(const [id,val] of [['health',player.health],['food',player.food],['water',player.water],['energy',player.energy]]){const el=$(id);el.style.width=clamp(val,0,100)+'%';el.className='fill'+(val<25?' low':val<50?' warn':'')}
  $('inventoryBtn').textContent='PACK ('+player.inventory.length+')';
  const near=nearestLoot();const closeThreat=threats.some(t=>dist(player,t)<9);
- $('nearby').textContent=closeThreat?'A wandering presence is close. Keep your distance.':near?'A supply is close. Press E to collect it.':'WASD move · Space rise · Shift sink · E scavenge';
+ $('nearby').textContent=closeThreat?'A wandering presence is close. Keep your distance.':near?'A supply is close. Press E to collect it.':'WASD / arrows move · Space rise · Shift sink · E scavenge';
  $('status').textContent='DAY '+day+' · '+Math.floor(elapsed%60)+'s into this run · altitude '+player.y.toFixed(1);
 }
 function finishRun(survived){
