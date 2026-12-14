@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#11131b">
+<title>WAA — First Life</title>
+<style>
+:root{color-scheme:dark;--bg:#11131b;--panel:#1b2030;--line:#39435b;--ink:#f1f0dc;--muted:#a5acc0;--gold:#f0c66b;--mint:#8bd6b0;--red:#e98778}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#303b56 0,#171b29 48%,#0d0f16 100%);color:var(--ink);font:16px/1.5 system-ui,sans-serif;min-height:100vh}
+button,select{font:inherit}button{cursor:pointer;color:var(--ink);background:#303951;border:2px solid #596783;padding:11px 16px;box-shadow:0 3px 0 #151a27;transition:transform .08s,background .15s}button:hover{background:#40506c}button:active{transform:translateY(2px);box-shadow:none}button.primary{background:#82633a;border-color:#c49a57;color:#fff4d8}button.primary:hover{background:#9b7748}button:disabled{opacity:.4;cursor:not-allowed}
+.wrap{width:min(1000px,calc(100% - 28px));margin:0 auto;padding:22px 0 40px}.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #414a60;padding-bottom:12px;margin-bottom:24px}.brand{font-weight:900;letter-spacing:.28em;font-size:1.25rem}.brand span{color:var(--gold)}.version{color:var(--muted);font-size:.8rem;letter-spacing:.08em}
+.panel{background:linear-gradient(145deg,rgba(32,38,55,.97),rgba(21,25,37,.97));border:1px solid var(--line);box-shadow:0 18px 55px #0006;padding:clamp(18px,4vw,36px);max-width:760px;margin:0 auto}
+.center{text-align:center}.eyebrow{color:var(--gold);letter-spacing:.2em;text-transform:uppercase;font-size:.75rem;font-weight:800}h1{font-size:clamp(2.4rem,8vw,5rem);line-height:1;margin:12px 0 18px;letter-spacing:.08em}h2{font-size:clamp(1.5rem,4vw,2.2rem);line-height:1.15;margin:8px 0 14px}h3{margin:0 0 8px}.sub{color:var(--muted);max-width:560px;margin:0 auto 26px}.stack{display:grid;gap:12px;max-width:330px;margin:26px auto 0}.small{font-size:.88rem;color:var(--muted)}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:20px 0}.choice{text-align:left;min-height:112px;padding:15px;background:#222a3c;border:1px solid #48546d;box-shadow:none}.choice.selected{border-color:var(--gold);outline:1px solid var(--gold);background:#3a3340}.choice strong{display:block;margin-bottom:6px}.choice span{font-size:.85rem;color:#c0c5d4}.field{display:grid;gap:7px;margin:18px 0}.field label{color:#d9dbea;font-weight:700}.field input{width:100%;background:#101521;border:1px solid #53617d;color:var(--ink);padding:12px}.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:24px}.divider{border:0;border-top:1px solid #39435b;margin:22px 0}.story{background:#111724;border-left:3px solid var(--gold);padding:16px;margin:18px 0;color:#d8dbea}.stats{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0}.stat{background:#111724;border:1px solid #3a455d;padding:7px 11px;font-size:.85rem}.stat b{color:var(--gold)}.hidden{display:none!important}
+.gamepanel{max-width:920px}.gamehead{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.gamegrid{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:16px}.worldframe{background:#0b1019;border:3px solid #58647b;padding:8px;min-width:0}canvas{display:block;width:100%;height:auto;image-rendering:pixelated;background:#172536}.side{background:#111724;border:1px solid #3b465d;padding:14px}.side p{color:#c2c9d8;font-size:.9rem}.objective{color:var(--mint)!important}.log{height:145px;overflow:auto;background:#0b1019;border:1px solid #303a50;padding:9px;font-size:.82rem;color:#bdc6d8}.controls{font-size:.82rem;color:var(--muted);margin-top:10px}.touch{display:none;grid-template-columns:repeat(3,48px);gap:5px;justify-content:center;margin:12px auto}.touch button{padding:7px;min-height:42px}.touch button:nth-child(1){grid-column:2}.touch button:nth-child(2){grid-column:1;grid-row:2}.touch button:nth-child(3){grid-column:2;grid-row:2}.touch button:nth-child(4){grid-column:3;grid-row:2}
+.footer{text-align:center;color:#747e95;font-size:.75rem;margin:22px 0 0}
+@media(max-width:700px){.gamegrid{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr;gap:10px}.side h3{grid-column:1/-1}.log{height:110px}.touch{display:grid}.gamepanel{padding:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="brand">W<span>A</span>A</div><div class="version">BROWSER PROTOTYPE · 0.1</div></header>
+<main>
+<section id="title" class="panel center">
+<div class="eyebrow">A life ends. Another begins.</div><h1>WAA</h1>
+<p class="sub">No map to choose. No destiny to request. Your past follows you — but your next world is not yours to pick.</p>
+<div class="stack"><button class="primary" id="newRun">Begin a new life</button><button id="aboutBtn">What is this prototype?</button></div>
+<p class="small" style="margin-top:25px">A tiny first step toward a much stranger universe.</p>
+</section>
+<section id="about" class="panel hidden">
+<div class="eyebrow">Prototype 0.1</div><h2>A complete little journey</h2>
+<p>This slice tests the path from a previous life, through judgment, into a randomly assigned world. It currently contains three small world variations and one simple exploration objective.</p>
+<p class="small">Progress is temporary in this prototype. Refreshing the page starts over.</p>
+<div class="actions"><button id="aboutBack">Back</button></div>
+</section>
+<section id="background" class="panel hidden">
+<div class="eyebrow">Chapter I · The life before</div><h2>Who were you?</h2>
+<p class="small">Choose the broad shape of your previous life. Your choice influences your traits and judgment — it does not decide whether you deserve to exist.</p>
+<div class="choices" id="backgroundChoices">
+<button class="choice selected" data-bg="wanderer"><strong>The Wanderer</strong><span>You crossed borders, learned from strangers, and rarely stayed still.</span></button>
+<button class="choice" data-bg="caretaker"><strong>The Caretaker</strong><span>You spent your time protecting, teaching, or helping others.</span></button>
+<button class="choice" data-bg="ambitious"><strong>The Ambitious</strong><span>You chased influence, achievement, and the power to shape events.</span></button>
+<button class="choice" data-bg="outcast"><strong>The Outcast</strong><span>You lived outside the rules, for reasons only you fully understood.</span></button>
+</div>
+<div class="field"><label for="playerName">What were you called? (optional)</label><input id="playerName" maxlength="18" placeholder="Leave blank to let fate decide"></div>
+<div class="actions"><button id="backTitle">Back</button><button class="primary" id="confirmLife">Continue</button></div>
+</section>
+<section id="life" class="panel hidden">
+<div class="eyebrow">Chapter II · Last memories</div><h2 id="lifeTitle">A life remembered</h2>
+<div class="story" id="lifeStory"></div><div class="stats" id="lifeStats"></div>
+<p class="small">Your life was more complicated than a single number. The record is incomplete, and the judgment ahead may not explain everything.</p>
+<div class="actions"><button class="primary" id="toJudgment">Face the unknown</button></div>
+</section>
+<section id="judgment" class="panel center hidden">
+<div class="eyebrow">Chapter III · Between lives</div><h2>The Quiet Beyond</h2>
+<p class="sub" id="judgmentText">Something ancient takes notice of the life you lived.</p>
+<div class="story" id="judgmentResult"></div>
+<p class="small">No voice explains the whole system. No door offers a choice.</p>
+<div class="actions"><button class="primary" id="enterWorld">Be born again</button></div>
+</section>
+<section id="game" class="panel gamepanel hidden">
+<div class="gamehead"><div><div class="eyebrow">Chapter IV · The next life</div><h2 id="worldTitle">A new world</h2></div><div class="stats" id="gameStats"></div></div>
+<div class="gamegrid">
+<div><div class="worldframe"><canvas id="world" width="640" height="400" aria-label="Top-down pixel art world"></canvas></div>
+<div class="touch" aria-label="Touch movement controls"><button data-move="up">▲</button><button data-move="left">◀</button><button data-move="down">▼</button><button data-move="right">▶</button></div>
+<div class="controls">Move: WASD or arrow keys · Interact: E or Space · Find the marked point of interest.</div></div>
+<aside class="side"><h3 id="worldMood">Unknown place</h3><p id="worldDesc"></p><p class="objective" id="objective">Objective: Explore the area.</p><div><strong>Field notes</strong><div class="log" id="log" aria-live="polite"></div></div><div class="row"><button id="restart" style="font-size:.8rem;padding:7px 10px">New run</button><button id="finish" style="font-size:.8rem;padding:7px 10px">End slice</button></div></aside>
+</div>
+</section>
+<section id="ending" class="panel center hidden">
+<div class="eyebrow">End of vertical slice</div><h2 id="endingTitle">The world is waiting.</h2>
+<p class="sub" id="endingText">This is only the first step.</p>
+<div class="actions"><button class="primary" id="again">Begin another life</button><button id="home">Main menu</button></div>
+</section>
+</main>
+<div class="footer">WAA · A browser-first experiment · Build 0.1</div>
+</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const screens=["title","about","background","life","judgment","game","ending"];
+function show(id){screens.forEach(s=>$(s).classList.toggle("hidden",s!==id));window.scrollTo(0,0)}
+const backgrounds={
+wanderer:{label:"The Wanderer",karma:1,traits:["Observant","Adaptable"],memory:"You spent years following roads that led beyond familiar horizons. You learned to read weather, recognize danger, and find kindness in unexpected places.",death:"Your final journey ended far from home, beneath a sky you had never seen before."},
+caretaker:{label:"The Caretaker",karma:3,traits:["Patient","Perceptive"],memory:"You made a life of showing up when people needed someone. Some remembered your help; others never knew what it cost you.",death:"Your story ended during an ordinary day that became anything but ordinary."},
+ambitious:{label:"The Ambitious",karma:0,traits:["Driven","Strategic"],memory:"You wanted to leave a mark on the world. You built, competed, persuaded, and sometimes put your goals ahead of other people.",death:"Your final chapter arrived before you were ready to put down your plans."},
+outcast:{label:"The Outcast",karma:-1,traits:["Resourceful","Defiant"],memory:"You lived by rules you chose yourself. You resisted control, made difficult bargains, and were not always gentle with the world.",death:"You died with unanswered questions and a few people who would remember you differently."}
+};
+let selected="wanderer",life=null,world=null,player={x:2,y:2},tiles=[],poi={x:7,y:4,found:false},keys={},steps=0,worldSeed=0;
+const worlds=[
+{key:"verdant",title:"The Verdant Reach",mood:"A quiet fantasy frontier",desc:"Old stone, thick grass, and a distant bell. Something has been left near the standing stones.",objective:"Find the old standing stone.",ground:"#477b50",alt:"#568b58",wall:"#536b79",water:"#315d75",accent:"#e7c979",type:"fantasy"},
+{key:"ash",title:"The Ashen Expanse",mood:"A world after the fall",desc:"Wind moves through a settlement of rusted structures. A signal light blinks beyond the rubble.",objective:"Reach the blinking signal beacon.",ground:"#71675b",alt:"#837565",wall:"#4b4b50",water:"#3b5361",accent:"#efaa68",type:"ash"},
+{key:"tide",title:"The Drowned Gardens",mood:"A submerged world",desc:"Blue light filters through flooded ruins. Something glimmers beside a coral-covered arch.",objective:"Investigate the coral arch.",ground:"#347d83",alt:"#41939a",wall:"#31565f",water:"#1b526b",accent:"#b5e7c9",type:"water"}
+];
+function rand(arr){return arr[Math.floor(Math.random()*arr.length)]}
+function begin(){selected="wanderer";$("playerName").value="";document.querySelectorAll(".choice").forEach(b=>b.classList.toggle("selected",b.dataset.bg===selected));show("background")}
+$("newRun").onclick=begin;$("aboutBtn").onclick=()=>show("about");$("aboutBack").onclick=()=>show("title");$("backTitle").onclick=()=>show("title");
+document.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{selected=b.dataset.bg;document.querySelectorAll(".choice").forEach(x=>x.classList.toggle("selected",x===b))});
+function createLife(){const b=backgrounds[selected],name=$("playerName").value.trim()||rand(["Rowan","Mira","Alden","Sable","Jules","Noa"]);life={...b,name,karma:Math.max(-2,Math.min(4,b.karma+Math.floor(Math.random()*3)-1)),age:Math.floor(24+Math.random()*54)};$("lifeTitle").textContent=life.name+": "+life.label;$("lifeStory").textContent=life.memory+" "+life.death;$("lifeStats").innerHTML='<span class="stat">Age at death: <b>'+life.age+'</b></span><span class="stat">Karma: <b>'+life.karma+'</b></span>'+life.traits.map(t=>'<span class="stat">Trait: <b>'+t+'</b></span>').join("");show("life")}
+$("confirmLife").onclick=createLife;
+$("toJudgment").onclick=()=>{const tone=life.karma>=2?"Your acts of care leave a gentle warmth in the silence.":life.karma<=0?"The silence weighs your choices without explaining its measure.":"Your memories drift past like fragments of a half-remembered dream.";$("judgmentText").textContent=tone;$("judgmentResult").textContent="A presence turns its attention toward you. The next destination is decided by forces you cannot see. You feel the shape of your old life loosen — and then, a pull toward somewhere new.";show("judgment")};
+function chooseWorld(){// Karma and background lightly influence odds, but never let the player select the destination.
+const roll=Math.random();let pool=worlds.slice();if(life.karma>=3&&roll<.15)pool=[worlds[0],worlds[2]];else if(life.karma<=-1&&roll<.15)pool=[worlds[1],worlds[2]];return rand(pool)}
+$("enterWorld").onclick=()=>{world=chooseWorld();makeMap();$("worldTitle").textContent=world.title;$("worldMood").textContent=world.mood;$("worldDesc").textContent=world.desc;$("objective").textContent="Objective: "+world.objective;$("gameStats").innerHTML='<span class="stat">Karma: <b>'+life.karma+'</b></span><span class="stat">Steps: <b id="stepCount">0</b></span>';log("You wake beneath an unfamiliar sky.");log("Your old life feels distant, but not erased.");show("game");draw()};
+function makeMap(){const w=16,h=10;tiles=Array.from({length:h},(_,y)=>Array.from({length:w},(_,x)=>{if(x===0||y===0||x===w-1||y===h-1)return 1;if(Math.random()<.08)return 1;return Math.random()<.13?2:0}));player={x:2,y:2};poi={x:12,y:7,found:false};tiles[player.y][player.x]=0;tiles[poi.y][poi.x]=0;for(let x=2;x<13;x++)tiles[4][x]=0;for(let y=2;y<8;y++)tiles[y][7]=0;for(let y=4;y<8;y++)tiles[y][12]=0;steps=0}
+function log(t){const el=$("log");el.innerHTML+="<div>› "+t+"</div>";el.scrollTop=el.scrollHeight}
+function tileAt(x,y){return tiles[y]?.[x]??1}
+function move(dx,dy){if($("game").classList.contains("hidden"))return;const nx=player.x+dx,ny=player.y+dy;if(tileAt(nx,ny)===1){log("The way is blocked.");return}player={x:nx,y:ny};steps++;$("stepCount").textContent=steps;if(player.x===poi.x&&player.y===poi.y&&!poi.found){poi.found=true;$("objective").textContent="Objective complete: You found something left behind.";log("You discover a small object, strangely warm to the touch.");log("For a moment, you feel that this world has noticed you.");$("finish").textContent="Continue";}draw()}
+function interact(){if(poi.found){log("The object hums softly. Its purpose is still unknown.");return}if(Math.abs(player.x-poi.x)+Math.abs(player.y-poi.y)<=1){log("The marked place is close. Step onto it to investigate.");}else{log("Nothing nearby answers your call.");}}
+window.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();if(k==="w"||k==="arrowup")move(0,-1);if(k==="s"||k==="arrowdown")move(0,1);if(k==="a"||k==="arrowleft")move(-1,0);if(k==="d"||k==="arrowright")move(1,0);if(k==="e"||k===" ")interact()});
+document.querySelectorAll("[data-move]").forEach(b=>b.addEventListener("click",()=>{const d=b.dataset.move;move(d==="left"?-1:d==="right"?1:0,d==="up"?-1:d==="down"?1:0)}));
+function rect(c,x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
+function draw(){const c=$("world").getContext("2d");const s=40;c.clearRect(0,0,640,400);for(let y=0;y<10;y++)for(let x=0;x<16;x++){const t=tileAt(x,y),col=t===1?world.wall:t===2?world.water:((x+y)%2?world.ground:world.alt);rect(c,x*s,y*s,s,s,col);if(t===0){rect(c,x*s+5,y*s+7,3,3,"#ffffff12");if((x*3+y*7)%11===0)rect(c,x*s+26,y*s+25,4,4,"#17222a55")}if(t===1){rect(c,x*s+4,y*s+5,32,29,"#00000022");rect(c,x*s+7,y*s+7,26,5,"#ffffff20")}}
+if(!poi.found){rect(c,poi.x*s+12,poi.y*s+8,16,24,world.accent);rect(c,poi.x*s+8,poi.y*s+4,24,6,"#fff2bd");rect(c,poi.x*s+15,poi.y*s+14,10,10,"#fff7d0")}
+rect(c,player.x*s+11,player.y*s+10,18,24,"#202333");rect(c,player.x*s+12,player.y*s+3,16,14,"#e9c5a0");rect(c,player.x*s+10,player.y*s+1,20,7,"#d7d8df");rect(c,player.x*s+14,player.y*s+8,3,3,"#222");rect(c,player.x*s+23,player.y*s+8,3,3,"#222");}
+$("restart").onclick=begin;$("finish").onclick=()=>{if(poi.found){$("endingTitle").textContent="A small discovery."; $("endingText").textContent="You found a trace of something in "+world.title+". There is much more beyond this little place — other worlds, other lives, and questions still unanswered.";}else{$("endingTitle").textContent="The journey pauses."; $("endingText").textContent="You leave "+world.title+" unexplored for now. The next life is still waiting.";}show("ending")};
+$("again").onclick=begin;$("home").onclick=()=>show("title");
+})();
+</script>
+</body>
+</html>
