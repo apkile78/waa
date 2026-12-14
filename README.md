@@ -21,6 +21,7 @@ This first slice includes:
 - Random assignment to one of three small world variations.
 - A continuous 3D world simulation presented through a 2D pixel-art renderer, with elevation, collision volumes, gravity, and jumping.
 - Three discoverable points of interest with distinct choices and outcomes.
+- Two world-space NPCs with branching dialogue, trust values, and short-term memory of player behavior; follow-up conversations can change based on earlier choices.
 - Karma and reputation changes, optional inventory finds, and a field log that records decisions.
 
 ## Simulation and rendering direction

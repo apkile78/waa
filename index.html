@@ -137,6 +137,7 @@ function makeMap(){
  tiles[2][2].kind=0;tiles[7][12].kind=0;
  // A few raised platforms make vertical position part of the simulation.
  [[4,3,0.35],[5,3,0.35],[10,6,0.5],[11,6,0.5]].forEach(([x,z,h])=>{tiles[z][x].height=h;tiles[z][x].kind=0});
+ [[7,2],[4,7],[12,7],[10,2],[3,6]].forEach(([x,z])=>{tiles[z][x].kind=0;});
  colliders=[];
  for(let z=0;z<h;z++)for(let x=0;x<w;x++)if(tiles[z][x].kind===1){
   colliders.push({x:x*CELL,y:0,z:z*CELL,w:CELL,h:2.2,d:CELL});
@@ -144,7 +145,7 @@ function makeMap(){
  player={x:2.5*CELL,y:0,z:2.5*CELL,vy:0,grounded:true,facing:1};
  poi={x:12.5*CELL,y:0,z:7.5*CELL,found:false};
  // Hand-authored discoveries are world-space entities, not tile-bound actions.
- [[7,2],[4,7],[12,7]].forEach(([x,z])=>{tiles[z][x].kind=0;});
+
  interactables=[
   {id:"pack",title:"Weathered travel pack",x:7.5*CELL,y:0,z:2.5*CELL,description:"A pack lies beneath a low branch. Its owner may still be nearby.",resolved:false,options:[
    {label:"Take the supplies",item:"Useful supplies",result:"You take a few useful supplies. Whoever left them may need them.",karma:-1},
@@ -160,7 +161,9 @@ function makeMap(){
    {label:"Examine it",item:"Unfamiliar relic",result:"You examine the relic. A faint pulse answers your touch; its purpose remains unclear.",karma:0},
    {label:"Take it with you",item:"Unfamiliar relic",result:"You take the relic. Somewhere nearby, a low tone echoes through the landscape.",karma:-1},
    {label:"Leave it for now",result:"You leave the relic undisturbed. Some questions can wait.",karma:1}
-  ]}
+  ]},
+  {id:"npc-mara",kind:"npc",title:"Mara, the pathfinder",x:10.5*CELL,y:0,z:2.5*CELL,description:"A traveler studies a hand-drawn map. Her eyes follow your movements before she speaks.",trust:0,talks:0,resolved:false,memory:"",helpResult:"Mara accepts your offer cautiously. She points out a safer route through the area.",infoResult:"Mara says the old marker points toward a place where the ground feels strangely warm.",hostileResult:"Mara folds her map and steps away. She has no reason to help you.",warmResult:"Mara recognizes you and shares a detail she had held back: something nearby responds to movement.",coldResult:"Mara keeps her answers brief. She remembers your earlier attitude."},
+  {id:"npc-oren",kind:"npc",title:"Oren, the quiet gatherer",x:3.5*CELL,y:0,z:6.5*CELL,description:"Someone sorts gathered plants beside a stone. They seem wary, but not frightened.",trust:0,talks:0,resolved:false,memory:"",helpResult:"Oren shows you which nearby plants are safe to handle, then returns to gathering.",infoResult:"Oren mentions that travelers have been passing through less often lately.",hostileResult:"Oren stops talking and turns back to the plants.",warmResult:"Oren remembers your patience and offers a useful tip about the terrain.",coldResult:"Oren answers politely, but does not offer anything more."}
  ];
  steps=0;walked=0;walkTime=0;keys={};lastFrame=0;camera={x:player.x,z:player.z};
 }
@@ -189,15 +192,37 @@ function interact(){
 }
 function openInteraction(id){
  const item=interactables.find(o=>o.id===id);if(!item||item.resolved)return;
+ const options=item.kind==="npc"?npcOptions(item):item.options;
+ const detail=item.kind==="npc"?"Trust: "+item.trust+" · "+(item.memory||"No previous conversation."):item.description;
  const box=$("interaction");box.classList.remove("hidden");
- box.innerHTML="<strong>"+item.title+"</strong><p>"+item.description+"</p><div class='row'>"+item.options.map((o,i)=>"<button data-choice='"+i+"'>"+o.label+"</button>").join("")+"</div>";
+ box.innerHTML="<strong>"+item.title+"</strong><p>"+detail+"</p><div class='row'>"+options.map((o,i)=>"<button data-choice='"+i+"'>"+o.label+"</button>").join("")+"</div>";
  box.querySelectorAll("[data-choice]").forEach(btn=>btn.onclick=()=>resolveInteraction(id,Number(btn.dataset.choice)));
 }
+function npcOptions(npc){
+ if(npc.talks===0)return [
+  {label:"Offer help",trust:1,karma:1,result:npc.helpResult,memory:"You offered help."},
+  {label:"Ask what they know",trust:0,result:npc.infoResult,memory:"You asked about the area."},
+  {label:"Demand answers",trust:-1,karma:-1,result:npc.hostileResult,memory:"You treated them harshly."}
+ ];
+ return [
+  {label:"Ask how things stand",trust:1,result:npc.trust>0?npc.warmResult:npc.coldResult,memory:"You checked in again."},
+  {label:"End the conversation",trust:0,result:"You leave the conversation there.",memory:"You ended the conversation."}
+ ];
+}
 function resolveInteraction(id,index){
- const item=interactables.find(o=>o.id===id),choice=item?.options[index];if(!item||!choice)return;
- item.resolved=true;life.karma=Math.max(-5,Math.min(8,life.karma+(choice.karma||0)));reputation+=choice.reputation||0;
+ const item=interactables.find(o=>o.id===id);
+ const options=item?.kind==="npc"?npcOptions(item):item?.options;
+ const choice=options?.[index];if(!item||!choice)return;
+ if(item.kind==="npc"){
+  item.trust=Math.max(-2,Math.min(3,item.trust+(choice.trust||0)));
+  item.memory=choice.memory;item.talks++;
+  item.resolved=item.talks>=2;
+ }else item.resolved=true;
+ life.karma=Math.max(-5,Math.min(8,life.karma+(choice.karma||0)));reputation+=choice.reputation||0;
  if(choice.item){inventory.push(choice.item);log("Collected: "+choice.item+".");}
- log(choice.result);log("Your choice is recorded in this life.");
+ log(choice.result);
+ if(item.kind==="npc")log(item.title+" will remember: "+item.memory);
+ else log("Your choice is recorded in this life.");
  $("interaction").classList.add("hidden");
  if(item.id==="relic"){poi.found=true;$("objective").textContent="Found: A trace of this world.";$("finish").textContent="Continue";}
  const stats=$("gameStats");stats.innerHTML='<span class="stat">Karma: <b>'+life.karma+'</b></span><span class="stat">Reputation: <b>'+reputation+'</b></span><span class="stat">Steps: <b id="stepCount">'+steps+'</b></span>';
@@ -229,10 +254,17 @@ function draw(){
   }
  }
  // Sprite props are 2D billboards anchored to 3D positions.
- interactables.filter(o=>!o.resolved).forEach((o,i)=>{
-  const p=project(o.x,o.y,o.z),col=o.id==="relic"?world.accent:o.id==="pack"?"#b98a55":"#b9b4a6";
-  rect(c,p.x-6,p.y-11,12,13,col);rect(c,p.x-9,p.y-14,18,4,"#fff2bd");
-  if(i===0){rect(c,p.x-2,p.y-6,4,4,"#fff7d0")}
+ interactables.filter(o=>!o.resolved).forEach(o=>{
+  const p=project(o.x,o.y,o.z);
+  if(o.kind==="npc"){
+   const coat=o.id==="npc-mara"?"#a85c4f":"#587d68";
+   rect(c,p.x-7,p.y-2,14,15,coat);rect(c,p.x-6,p.y-14,12,12,"#d9b18d");
+   rect(c,p.x-8,p.y-17,16,5,o.id==="npc-mara"?"#49364a":"#343c38");
+   rect(c,p.x-3,p.y-8,2,2,"#24202a");rect(c,p.x+2,p.y-8,2,2,"#24202a");
+  }else{
+   const col=o.id==="relic"?world.accent:o.id==="pack"?"#b98a55":"#b9b4a6";
+   rect(c,p.x-6,p.y-11,12,13,col);rect(c,p.x-9,p.y-14,18,4,"#fff2bd");
+  }
  });
  const p=project(player.x,player.y,player.z);
  const moving=!!(keys.d||keys.arrowright||keys.a||keys.arrowleft||keys.s||keys.arrowdown||keys.w||keys.arrowup);
