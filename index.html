@@ -68,7 +68,28 @@ p{color:#b9c7c1;line-height:1.65}.kicker{font-size:10px;letter-spacing:.2em;colo
  <div class="vertical"><button data-key=" ">RISE</button><button data-key="shift">SINK</button></div>
 </div>
 <div id="overlay">
- <div class="card" id="startCard">
+
+ <div class="card" id="worldCard">
+  <div class="kicker">WORLD GENERATION · 01 / 02</div><h2>SET THE AFTERMATH</h2>
+  <p>Build a world that is already post-apocalyptic. Choose how long ago the collapse happened; there is no pre-apocalypse chapter.</p>
+  <label class="kicker" for="apocAgeMode">TIME SINCE APOCALYPSE</label>
+  <select id="apocAgeMode" style="display:block;width:100%;margin:6px 0 14px;padding:10px;background:#263840;color:#e4e8d8;border:1px solid #73878a;font:inherit"><option value="random">Random · 1 day to 50 years</option><option value="custom">Choose exact age</option></select>
+  <div id="customAgeWrap" class="hidden"><label class="kicker" for="apocAge">YEARS SINCE APOCALYPSE (0.003–50)</label><input id="apocAge" type="number" min="0.003" max="50" step="0.1" value="5" style="display:block;width:100%;margin:6px 0 14px;padding:10px;background:#263840;color:#e4e8d8;border:1px solid #73878a;font:inherit"></div>
+  <label class="kicker" for="apocType">APOCALYPSE TYPE</label>
+  <select id="apocType" style="display:block;width:100%;margin:6px 0 18px;padding:10px;background:#263840;color:#e4e8d8;border:1px solid #73878a;font:inherit"><option>Unknown / mixed disaster</option><option>Infrastructure collapse</option><option>Severe pandemic</option><option>Environmental catastrophe</option><option>Global conflict aftermath</option><option>Supply-chain collapse</option></select>
+  <button id="worldContinue">CONTINUE TO CHARACTER</button>
+ </div>
+ <div class="card hidden" id="characterCard">
+  <div class="kicker">CHARACTER CREATION · 02 / 02</div><h2>WHO SURVIVED?</h2>
+  <label class="kicker" for="charName">NAME</label><input id="charName" maxlength="24" value="Survivor" style="display:block;width:100%;margin:6px 0 12px;padding:10px;background:#263840;color:#e4e8d8;border:1px solid #73878a;font:inherit">
+  <label class="kicker" for="charRace">RACE / ETHNIC BACKGROUND</label><input id="charRace" maxlength="40" placeholder="Optional; for character identity only" style="display:block;width:100%;margin:6px 0 12px;padding:10px;background:#263840;color:#e4e8d8;border:1px solid #73878a;font:inherit">
+  <label class="kicker" for="charRole">ROLE / OCCUPATION</label><select id="charRole" style="display:block;width:100%;margin:6px 0 12px;padding:10px;background:#263840;color:#e4e8d8;border:1px solid #73878a;font:inherit"><option>Medic</option><option>Engineer</option><option>Farmer</option><option>Mechanic</option><option>Scout</option><option>Teacher</option><option selected>Civilian</option></select>
+  <label class="kicker" for="charCountry">COUNTRY OF ORIGIN</label><input id="charCountry" maxlength="60" placeholder="Enter a real-world country" value="United States" style="display:block;width:100%;margin:6px 0 12px;padding:10px;background:#263840;color:#e4e8d8;border:1px solid #73878a;font:inherit">
+  <label class="kicker" for="charLocation">STARTING LOCATION</label><input id="charLocation" maxlength="80" placeholder="City, region, or coordinates" value="Atlanta, Georgia" style="display:block;width:100%;margin:6px 0 16px;padding:10px;background:#263840;color:#e4e8d8;border:1px solid #73878a;font:inherit">
+  <button id="launchBtn">GENERATE WORLD & START</button> <button id="backToWorld">BACK</button>
+  <p class="kicker" style="margin-top:14px">Identity choices do not grant racial bonuses or penalties. Roles define starting supplies only.</p>
+ </div>
+ <div class="card hidden" id="startCard">
   <div class="kicker">A quiet little end-of-the-world experiment</div>
   <h1>AFTERLIGHT</h1>
   <p>A compact survival sandbox inspired by the open-ended scavenging and uncertainty of classic survival roguelikes. You are not locked to a grid, a floor, or a fixed route. Drift through a small abandoned district, search for useful things, and manage your needs.</p>
@@ -102,7 +123,7 @@ p{color:#b9c7c1;line-height:1.65}.kicker{font-size:10px;letter-spacing:.2em;colo
 const canvas=document.getElementById('view'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
 const overlay=$('overlay');
-let W=0,H=0,DPR=1,playing=false,paused=false,dead=false,last=0,elapsed=0,day=1,selected=0;
+let W=0,H=0,DPR=1,playing=false,paused=false,dead=false,last=0,elapsed=0,day=1,selected=0;\nconst worldConfig={ageYears:5,apocalypseType:'Unknown / mixed disaster',randomAge:true};\nconst characterConfig={name:'Survivor',background:'',role:'Civilian',country:'United States',location:'Atlanta, Georgia'};
 const keys=new Set(),touchKeys=new Set();
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const rand=(a,b)=>a+Math.random()*(b-a);
@@ -145,8 +166,8 @@ function makeWorld(){
 function reset(){
  player.x=0;player.y=1.3;player.z=0;player.vx=player.vy=player.vz=0;player.health=100;player.food=100;player.water=100;player.energy=100;player.inventory=[];selected=0;
  elapsed=0;day=1;dead=false;playing=true;paused=false;last=0;
- makeWorld();cam={x:0,y:5,z:-9};$('log').innerHTML='';log('You wake in a silent district.');log('Your movement has no fixed plane. Try rising above the rooftops.');
- overlay.classList.add('hidden');$('startCard').classList.add('hidden');$('endCard').classList.add('hidden');
+ makeWorld();cam={x:0,y:5,z:-9};$('log').innerHTML='';log(characterConfig.name+' wakes in '+characterConfig.location+'.');log('World age: '+(worldConfig.randomAge?'randomly generated':worldConfig.ageYears.toFixed(2)+' years')+' since the apocalypse.');log('Your role: '+characterConfig.role+'. Search nearby buildings for supplies.');
+ overlay.classList.add('hidden');$('worldCard').classList.add('hidden');$('characterCard').classList.add('hidden');$('startCard').classList.add('hidden');$('endCard').classList.add('hidden');
  updateHud();requestAnimationFrame(frame);
 }
 function keyDown(e){const k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();keys.add(k);if(k==='e')scavenge();if(k==='i')openInventory();if(k==='u')useSelected();if(k==='escape')togglePause()}
