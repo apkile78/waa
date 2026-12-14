@@ -1,10 +1,10 @@
 # WAA
 
-WAA is a browser-first roguelike experiment built around previous lives, mysterious judgment, and unpredictable reincarnated worlds.
+WAA is a standalone-feeling, fullscreen roguelike experiment built around previous lives, mysterious judgment, and unpredictable reincarnated worlds. It runs directly in a modern browser with no install or build step.
 
 ## Try the prototype
 
-The first vertical slice is a self-contained browser game in `index.html`. Open it in a modern browser, or publish the repository with GitHub Pages.
+The game is a self-contained experience in `index.html`. Open it in a modern browser or publish it with GitHub Pages. Use **Fullscreen** on the title screen (or in-game) for an immersive view.
 
 ### Controls
 - Move: **WASD** or **arrow keys**

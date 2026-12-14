@@ -33,23 +33,60 @@ h1{text-shadow:4px 4px #090711;letter-spacing:.16em}h2{color:#ffe2a0}.eyebrow{le
 .story{border-left:5px solid var(--gold)}.stat{padding:6px 9px}.worldframe{padding:5px;border-color:#a58ac0}
 canvas{image-rendering:pixelated; image-rendering:crisp-edges}.footer{color:#9384a6}
 @media(max-width:700px){.panel{box-shadow:5px 5px 0 #090711}}
+
+/* Standalone presentation */
+html,body{width:100%;height:100%;min-height:100%;overflow:hidden}
+body{background:#171322}
+.wrap{width:100%;height:100%;max-width:none;margin:0;padding:0;display:flex;align-items:stretch}
+main{width:100%;height:100%;min-height:0}
+.panel{max-width:760px}
+#title,#background,#life,#judgment,#ending{min-height:100%;height:100%;max-width:none;margin:0;border:0;box-shadow:none;display:flex;flex-direction:column;justify-content:center;padding:clamp(24px,7vw,88px);background:#171322}
+#title{background:radial-gradient(ellipse at center,#38284a 0,#21192f 48%,#171322 100%)}
+#title h1{font-size:clamp(4rem,14vw,9rem);margin:20px 0}
+#title .sub{font-size:clamp(1rem,2vw,1.25rem)}
+#title .stack{width:min(280px,100%);margin-top:34px}
+#title button{padding:15px 20px}
+.hidden{display:none!important}
+#game.panel{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;margin:0;padding:0;border:0;box-shadow:none;background:#171322;z-index:10;display:flex;flex-direction:column;gap:0}
+#game .gamehead{position:absolute;z-index:3;top:0;left:0;right:0;margin:0;padding:12px 16px;background:linear-gradient(#171322eF,#17132299,transparent);align-items:center;pointer-events:none}
+#game .gamehead>*{pointer-events:auto}
+#game .gamehead h2{font-size:clamp(1rem,2vw,1.45rem);margin:0;text-shadow:2px 2px #090711}
+#game .gamehead .stats{margin:0}
+#game .gamehead .stat{background:#171322cc;padding:4px 8px;font-size:.72rem}
+#game .gamegrid{display:block;position:absolute;inset:0}
+#game .gamegrid>div:first-child{position:absolute;inset:0}
+#game .worldframe{position:absolute;inset:0;padding:0;border:0;box-shadow:none;background:#111}
+#game canvas{width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+#game .side{position:absolute;z-index:4;right:14px;top:72px;width:min(290px,calc(100vw - 28px));max-height:calc(100dvh - 145px);overflow:auto;display:flex;flex-direction:column;gap:8px;padding:12px;background:#171322ed;border:2px solid #76608f;box-shadow:4px 4px #090711}
+#game .side h3{font-size:.85rem;margin:0}
+#game .side p{font-size:.78rem;margin:0}
+#game .side .log{height:90px;min-height:60px}
+#game .side .row{gap:6px}
+#game .side button{font-size:.7rem!important;padding:6px 8px!important}
+#game .controls{position:absolute;z-index:3;left:14px;bottom:12px;padding:7px 10px;background:#171322cc;color:#fff1c7;font-size:.72rem;border:1px solid #76608f}
+#game .touch{position:absolute;z-index:3;left:12px;bottom:54px;margin:0}
+#game .fullscreen-button{font-size:.68rem;padding:6px 8px;box-shadow:2px 2px #090711}
+#game .interaction{margin:0}
+#game .interaction button{font-size:.68rem;padding:7px}
+body:fullscreen .wrap{width:100vw;height:100vh}
+@media(max-width:700px){
+ #game .side{top:auto;bottom:106px;right:10px;width:min(245px,calc(100vw - 20px));max-height:42dvh}
+ #game .gamehead{padding:8px 10px}
+ #game .touch{bottom:10px;left:10px}
+ #game .controls{left:10px;bottom:10px;transform:translateY(-2px);font-size:.62rem}
+ #game .side .log{height:62px}
+}
+
 </style>
 </head>
 <body>
 <div class="wrap">
-<header class="top"><div class="brand">W<span>A</span>A</div><div class="version">BROWSER PROTOTYPE · 0.1</div></header>
+
 <main>
 <section id="title" class="panel center">
 <div class="eyebrow">A life ends. Another begins.</div><h1>WAA</h1>
 <p class="sub">No map to choose. No destiny to request. Your past follows you — but your next world is not yours to pick.</p>
-<div class="stack"><button class="primary" id="newRun">Start</button><button id="aboutBtn">About</button></div>
-<p class="small" style="margin-top:25px">A tiny first step toward a much stranger universe.</p>
-</section>
-<section id="about" class="panel hidden">
-<div class="eyebrow">Prototype 0.1</div><h2>A complete little journey</h2>
-<p>This slice tests the path from a previous life, through judgment, into a randomly assigned world. It currently contains three small world variations and one simple exploration objective.</p>
-<p class="small">Progress is temporary in this prototype. Refreshing the page starts over.</p>
-<div class="actions"><button id="aboutBack">Back</button></div>
+<div class="stack"><button class="primary" id="newRun">Start</button><button id="fullscreenTitle">Fullscreen</button></div>
 </section>
 <section id="background" class="panel hidden">
 <div class="eyebrow">Chapter I · The life before</div><h2>Who were you?</h2>
@@ -77,11 +114,11 @@ canvas{image-rendering:pixelated; image-rendering:crisp-edges}.footer{color:#938
 <div class="actions"><button class="primary" id="enterWorld">Continue</button></div>
 </section>
 <section id="game" class="panel gamepanel hidden">
-<div class="gamehead"><div><div class="eyebrow">Chapter IV · The next life</div><h2 id="worldTitle">A new world</h2></div><div class="stats" id="gameStats"></div></div>
+<div class="gamehead"><div><h2 id="worldTitle">A new world</h2></div><div class="stats" id="gameStats"></div><button id="fullscreenGame" class="fullscreen-button">Fullscreen</button></div>
 <div class="gamegrid">
 <div><div class="worldframe"><canvas id="world" width="640" height="400" aria-label="Two-dimensional pixel-art view of a simulated three-dimensional world"></canvas></div>
 <div class="touch" aria-label="Touch movement controls"><button data-move="up">▲</button><button data-move="left">◀</button><button data-move="down">▼</button><button data-move="right">▶</button></div>
-<div class="controls">Move: WASD / arrows · Jump: Space · Interact: E · Find the marked point.</div></div>
+<div class="controls">WASD / Arrows · Space to jump · E to interact</div></div>
 <aside class="side"><h3 id="worldMood">Unknown place</h3><p id="worldDesc"></p><p class="objective" id="objective">Objective: Explore the area.</p><div id="interaction" class="interaction hidden" aria-live="polite"></div><div><strong>Field notes</strong><div class="log" id="log" aria-live="polite"></div></div><div class="row"><button id="restart" style="font-size:.8rem;padding:7px 10px">Start</button><button id="finish" style="font-size:.8rem;padding:7px 10px">Finish</button></div></aside>
 </div>
 </section>
@@ -91,12 +128,12 @@ canvas{image-rendering:pixelated; image-rendering:crisp-edges}.footer{color:#938
 <div class="actions"><button class="primary" id="again">Start</button><button id="home">Main menu</button></div>
 </section>
 </main>
-<div class="footer">WAA · A browser-first experiment · Build 0.1</div>
+
 </div>
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
-const screens=["title","about","background","life","judgment","game","ending"];
+const screens=["title","background","life","judgment","game","ending"];
 function show(id){screens.forEach(s=>$(s).classList.toggle("hidden",s!==id));window.scrollTo(0,0)}
 const backgrounds={
 wanderer:{label:"The Wanderer",karma:1,traits:["Observant","Adaptable"],memory:"You spent years following roads that led beyond familiar horizons. You learned to read weather, recognize danger, and find kindness in unexpected places.",death:"Your final journey ended far from home, beneath a sky you had never seen before."},
@@ -112,14 +149,14 @@ const worlds=[
 ];
 function rand(arr){return arr[Math.floor(Math.random()*arr.length)]}
 function begin(){selected="wanderer";$("playerName").value="";document.querySelectorAll(".choice").forEach(b=>b.classList.toggle("selected",b.dataset.bg===selected));show("background")}
-$("newRun").onclick=begin;$("aboutBtn").onclick=()=>show("about");$("aboutBack").onclick=()=>show("title");$("backTitle").onclick=()=>show("title");
+$("newRun").onclick=()=>{enterFullscreen();begin()};$("fullscreenTitle").onclick=enterFullscreen;$("backTitle").onclick=()=>show("title");
 document.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{selected=b.dataset.bg;document.querySelectorAll(".choice").forEach(x=>x.classList.toggle("selected",x===b))});
 function createLife(){const b=backgrounds[selected],name=$("playerName").value.trim()||rand(["Rowan","Mira","Alden","Sable","Jules","Noa"]);life={...b,name,karma:Math.max(-2,Math.min(4,b.karma+Math.floor(Math.random()*3)-1)),age:Math.floor(24+Math.random()*54)};$("lifeTitle").textContent=life.name+": "+life.label;$("lifeStory").textContent=life.memory+" "+life.death;$("lifeStats").innerHTML='<span class="stat">Age at death: <b>'+life.age+'</b></span><span class="stat">Karma: <b>'+life.karma+'</b></span>'+life.traits.map(t=>'<span class="stat">Trait: <b>'+t+'</b></span>').join("");show("life")}
 $("confirmLife").onclick=createLife;
 $("toJudgment").onclick=()=>{const tone=life.karma>=2?"Your acts of care leave a gentle warmth in the silence.":life.karma<=0?"The silence weighs your choices without explaining its measure.":"Your memories drift past like fragments of a half-remembered dream.";$("judgmentText").textContent=tone;$("judgmentResult").textContent="A presence turns its attention toward you. The next destination is decided by forces you cannot see. You feel the shape of your old life loosen — and then, a pull toward somewhere new.";show("judgment")};
 function chooseWorld(){// Karma and background lightly influence odds, but never let the player select the destination.
 const roll=Math.random();let pool=worlds.slice();if(life.karma>=3&&roll<.15)pool=[worlds[0],worlds[2]];else if(life.karma<=-1&&roll<.15)pool=[worlds[1],worlds[2]];return rand(pool)}
-$("enterWorld").onclick=()=>{world=chooseWorld();makeMap();$("worldTitle").textContent=world.title;$("worldMood").textContent=world.mood;$("worldDesc").textContent=world.desc;$("objective").textContent="Objective: "+world.objective;$("gameStats").innerHTML='<span class="stat">Karma: <b>'+life.karma+'</b></span><span class="stat">Steps: <b id="stepCount">0</b></span>';log("You wake beneath an unfamiliar sky.");log("Your old life feels distant, but not erased.");show("game");draw()};
+$("enterWorld").onclick=()=>{enterFullscreen();world=chooseWorld();makeMap();$("worldTitle").textContent=world.title;$("worldMood").textContent=world.mood;$("worldDesc").textContent=world.desc;$("objective").textContent="Objective: "+world.objective;$("gameStats").innerHTML='<span class="stat">Karma: <b>'+life.karma+'</b></span><span class="stat">Steps: <b id="stepCount">0</b></span>';log("You wake beneath an unfamiliar sky.");log("Your old life feels distant, but not erased.");show("game");draw()};
 // Simulation coordinates are genuinely 3D: X/Z are the ground plane and Y is elevation.
 const CELL=2.5, GRAVITY=22, MOVE_SPEED=4.2, JUMP_SPEED=8.5;
 let colliders=[],interactables=[],reputation=0,inventory=[];
@@ -306,8 +343,10 @@ function frame(ts){
  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-$("restart").onclick=begin;$("finish").onclick=()=>{if(poi.found){$("endingTitle").textContent="A small discovery."; $("endingText").textContent="You found a trace of something in "+world.title+". There is much more beyond this little place — other worlds, other lives, and questions still unanswered.";}else{$("endingTitle").textContent="The journey pauses."; $("endingText").textContent="You leave "+world.title+" unexplored for now. The next life is still waiting.";}show("ending")};
+$("fullscreenGame").onclick=enterFullscreen;$("restart").onclick=begin;$("finish").onclick=()=>{if(poi.found){$("endingTitle").textContent="A small discovery."; $("endingText").textContent="You found a trace of something in "+world.title+". There is much more beyond this little place — other worlds, other lives, and questions still unanswered.";}else{$("endingTitle").textContent="The journey pauses."; $("endingText").textContent="You leave "+world.title+" unexplored for now. The next life is still waiting.";}show("ending")};
 $("again").onclick=begin;$("home").onclick=()=>show("title");
+function enterFullscreen(){const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen){el.requestFullscreen().catch(()=>{});}}
+
 })();
 </script>
 </body>
