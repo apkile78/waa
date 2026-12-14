@@ -123,7 +123,9 @@ p{color:#b9c7c1;line-height:1.65}.kicker{font-size:10px;letter-spacing:.2em;colo
 const canvas=document.getElementById('view'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
 const overlay=$('overlay');
-let W=0,H=0,DPR=1,playing=false,paused=false,dead=false,last=0,elapsed=0,day=1,selected=0;\nconst worldConfig={ageYears:5,apocalypseType:'Unknown / mixed disaster',randomAge:true};\nconst characterConfig={name:'Survivor',background:'',role:'Civilian',country:'United States',location:'Atlanta, Georgia'};
+let W=0,H=0,DPR=1,playing=false,paused=false,dead=false,last=0,elapsed=0,day=1,selected=0;
+const worldConfig={ageYears:5,apocalypseType:'Unknown / mixed disaster',randomAge:true};
+const characterConfig={name:'Survivor',background:'',role:'Civilian',country:'United States',location:'Atlanta, Georgia'};
 const keys=new Set(),touchKeys=new Set();
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const rand=(a,b)=>a+Math.random()*(b-a);
