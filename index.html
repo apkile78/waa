@@ -117,7 +117,7 @@ const itemDefs={
  battery:{name:'Battery',kind:'energy',amount:30,desc:'Restores energy.'},
  snack:{name:'Trail ration',kind:'food',amount:18,desc:'A small, useful meal.'}
 };
-function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=Math.floor(W*DPR);canvas.height=Math.floor(H*DPR);canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0)}
+function resize(){const pixelScale=Math.min(1,768/Math.max(innerWidth,innerHeight));W=Math.max(320,Math.round(innerWidth*pixelScale));H=Math.max(180,Math.round(innerHeight*pixelScale));canvas.width=W;canvas.height=H;canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false}
 addEventListener('resize',resize);resize();
 function log(s){const d=document.createElement('div');d.textContent='› '+s;$('log').prepend(d);while($('log').children.length>5)$('log').lastChild.remove()}
 function makeWorld(){
@@ -197,11 +197,12 @@ function update(dt){
  updateHud();
 }
 function blocked(x,y,z){
+ // The avatar is an upright capsule: its feet are at y and its head is 1.6 units higher.
+ // Expand each building footprint by the avatar radius so collision matches the visible walls.
  const r=player.radius;
  for(const b of buildings){
-  if(y+1.2<b.y||y>b.y+b.h)continue;
-  const cx=clamp(x,b.x-b.w/2,b.x+b.w/2),cz=clamp(z,b.z-b.d/2,b.z+b.d/2);
-  if(Math.hypot(x-cx,z-cz)<r)return true;
+  if(y>=b.y+b.h||y+1.6<=b.y)continue;
+  if(x>b.x-b.w/2-r&&x<b.x+b.w/2+r&&z>b.z-b.d/2-r&&z<b.z+b.d/2+r)return true;
  }
  return false;
 }
@@ -253,14 +254,21 @@ function render(){
  drawGround();
  const visibleBuildings=buildings.filter(b=>Math.abs(b.x-player.x)<65&&Math.abs(b.z-player.z)<65);
  const drawables=[...visibleBuildings.map(b=>({depth:b.x+b.z,kind:'building',v:b})),...decor.filter(o=>Math.abs(o.x-player.x)<55&&Math.abs(o.z-player.z)<55).map(o=>({depth:o.x+o.z,kind:'decor',v:o})),...loot.filter(o=>!o.taken&&dist(player,o)<55).map(o=>({depth:o.x+o.z,kind:'loot',v:o})),...threats.filter(o=>dist(player,o)<65).map(o=>({depth:o.x+o.z,kind:'threat',v:o}))];
- drawables.sort((a,b)=>a.depth-b.depth);
+ // Sort by camera-space depth (far objects first), not world X+Z. This keeps walls and props in the right visual order.
+ drawables.forEach(d=>{const v=d.v;d.depth=v.x*Math.sin(.68)+v.z*Math.cos(.68)});drawables.sort((a,b)=>b.depth-a.depth);
  for(const d of drawables){if(d.kind==='building')cube(d.v);else drawEntity(d.v.x,d.v.y,d.v.z,d.kind==='decor'?d.v.kind:d.kind)}
  // Player is a small 2.5D sprite anchored to the true 3D position.
- const p=project(player.x,player.y,player.z),s=clamp(p.s*.28,5,12);
- ctx.fillStyle='#101719';ctx.fillRect(p.x-s*.55,p.y-s*1.7,s*1.1,s*1.8);
- ctx.fillStyle='#d7c59b';ctx.fillRect(p.x-s*.4,p.y-s*2.15,s*.8,s*.65);
- ctx.fillStyle='#9eaa91';ctx.fillRect(p.x-s*.65,p.y-s*1.65,s*1.3,s*.7);
- ctx.fillStyle='#e4d5a9';ctx.fillRect(p.x-s*.2,p.y-s*2.0,s*.13,s*.12);ctx.fillRect(p.x+s*.12,p.y-s*2.0,s*.13,s*.12);
+ const p=project(player.x,player.y,player.z),s=Math.round(clamp(p.s*.42,7,13)),px=Math.round(p.x),py=Math.round(p.y);
+ // Crisp, high-contrast 8-bit survivor sprite. The bright outline keeps the avatar readable over every surface.
+ ctx.fillStyle='#101719';ctx.fillRect(px-s,py-2,s*2,3);
+ ctx.fillStyle='#d6b978';ctx.fillRect(px-s+1,py-1,s*2-2,2);
+ ctx.fillStyle='#101719';ctx.fillRect(px-s*.72,py-s*2.8,s*1.44,s*2.8);
+ ctx.fillStyle='#d7c59b';ctx.fillRect(px-s*.48,py-s*3.5,s*.96,s*.95);
+ ctx.fillStyle='#263a3a';ctx.fillRect(px-s*.68,py-s*2.55,s*1.36,s*1.45);
+ ctx.fillStyle='#9eaa91';ctx.fillRect(px-s*.88,py-s*2.45,s*.42,s*1.35);ctx.fillRect(px+s*.46,py-s*2.45,s*.42,s*1.35);
+ ctx.fillStyle='#d6b978';ctx.fillRect(px-s*.36,py-s*3.18,s*.18,s*.13);ctx.fillRect(px+s*.18,py-s*3.18,s*.18,s*.13);
+ ctx.fillStyle='#101719';ctx.fillRect(px-s*.62,py-s*.72,s*.48,s*.72);ctx.fillRect(px+s*.14,py-s*.72,s*.48,s*.72);
+ ctx.fillStyle='#e8ddb9';ctx.fillRect(px-s*.9,py-s*3.55,s*1.8,1);
  // Small altitude marker and crosshair.
  ctx.strokeStyle='#d6b97888';ctx.beginPath();ctx.arc(p.x,p.y,Math.max(5,s*.9),0,Math.PI*2);ctx.stroke();
  ctx.fillStyle='#d6b978';ctx.font='10px monospace';ctx.fillText('ALT '+player.y.toFixed(1),W-82,H-18);
