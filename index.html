@@ -246,7 +246,7 @@ function cube(b){
  // Isometric building: two visible wall faces and a roof diamond, with crisp pixel edges.
  const x0=b.x-b.w/2,x1=b.x+b.w/2,z0=b.z-b.d/2,z1=b.z+b.d/2;
  const A=project(x0,0,z0),B=project(x1,0,z0),C=project(x1,0,z1),D=project(x0,0,z1);
- const lift=b.h*b.w*0+ b.h*project(0,0,0).s*1.35;
+ const lift=b.h*project(0,0,0).s*1.35;
  const T=(p)=>({x:p.x,y:p.y-lift});
  const a=T(A),bb=T(B),cc=T(C),d=T(D);
  ctx.fillStyle='#172126';
@@ -286,9 +286,8 @@ function render(){
  drawGround();
  const visibleBuildings=buildings.filter(b=>Math.abs(b.x-player.x)<65&&Math.abs(b.z-player.z)<65);
  const drawables=[...visibleBuildings.map(b=>({depth:b.x+b.z,kind:'building',v:b})),...decor.filter(o=>Math.abs(o.x-player.x)<55&&Math.abs(o.z-player.z)<55).map(o=>({depth:o.x+o.z,kind:'decor',v:o})),...loot.filter(o=>!o.taken&&dist(player,o)<55).map(o=>({depth:o.x+o.z,kind:'loot',v:o})),...threats.filter(o=>dist(player,o)<65).map(o=>({depth:o.x+o.z,kind:'threat',v:o}))];
- // Sort by camera-space depth (far objects first), not world X+Z. This keeps walls and props in the right visual order.
- // Top-down depth order follows screen vertical position (world Z).
- drawables.forEach(d=>{d.depth=d.v.z});drawables.sort((a,b)=>a.depth-b.depth);
+ // Isometric depth follows the ground-plane diagonal (world X + Z), back to front.
+ drawables.forEach(d=>{d.depth=d.v.x+d.v.z});drawables.sort((a,b)=>a.depth-b.depth);
  for(const d of drawables){if(d.kind==='building')cube(d.v);else drawEntity(d.v.x,d.v.y,d.v.z,d.kind==='decor'?d.v.kind:d.kind)}
  // Pixel-art survivor sprite, built from a small fixed pixel map and scaled with nearest-neighbor rendering.
  const p=project(player.x,player.y,player.z),px=Math.round(p.x),py=Math.round(p.y),unit=Math.max(2,Math.round(p.s*.16));
