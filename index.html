@@ -170,7 +170,7 @@ function reset(){
  const kits={Medic:['med','water'],Engineer:['battery','water'],Farmer:['food','snack'],Mechanic:['battery'],Scout:['water','snack'],Teacher:['food'],Civilian:['water','food']};
  player.inventory=(kits[characterConfig.role]||[]).slice();
  elapsed=0;day=1;dead=false;playing=true;paused=false;last=0;
- makeWorld();cam={x:0,y:5,z:-9};$('log').innerHTML='';log(characterConfig.name+' wakes in '+characterConfig.location+'.');log('World age: '+(worldConfig.randomAge?'randomly generated':worldConfig.ageYears.toFixed(2)+' years')+' since the apocalypse. Type: '+worldConfig.apocalypseType+'.');log('Your role: '+characterConfig.role+'. Search nearby buildings for supplies.');
+ makeWorld();cam={x:0,y:player.y,z:-9};$('log').innerHTML='';log(characterConfig.name+' wakes in '+characterConfig.location+'.');log('World age: '+(worldConfig.randomAge?'randomly generated':worldConfig.ageYears.toFixed(2)+' years')+' since the apocalypse. Type: '+worldConfig.apocalypseType+'.');log('Your role: '+characterConfig.role+'. Search nearby buildings for supplies.');
  overlay.classList.add('hidden');$('worldCard').classList.add('hidden');$('characterCard').classList.add('hidden');$('startCard').classList.add('hidden');$('endCard').classList.add('hidden');
  updateHud();requestAnimationFrame(frame);
 }
@@ -212,7 +212,9 @@ function update(dt){
  if(!blocked(player.x,player.y,nz))player.z=nz;else player.vz=0;
  if(boost>1&&speed>3)player.energy=Math.max(0,player.energy-dt*5);else player.energy=Math.min(100,player.energy+dt*2.2);
  player.heading=Math.atan2(player.vx,player.vz);
- const target={x:player.x,y:0,z:player.z};
+ // Follow the survivor in all three axes. Without vertical camera follow,
+ // rising moves the sprite toward and eventually beyond the top edge.
+ const target={x:player.x,y:player.y,z:player.z};
  cam.x+=(target.x-cam.x)*Math.min(1,dt*3.5);cam.y+=(target.y-cam.y)*Math.min(1,dt*3.5);cam.z+=(target.z-cam.z)*Math.min(1,dt*3.5);
  for(const t of threats){
   const d=dist(player,t);t.alert=d<13;
