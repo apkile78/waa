@@ -156,7 +156,7 @@ function makeMap(){
    {label:"Study the markings",item:"Old route sketch",result:"You copy the faded route marks into your field notes.",item:"Old route sketch"},
    {label:"Move on",result:"You leave the old stone as it is."}
   ]},
-  {id:"relic",title:"Strange relic",x:poi.x,y:0,z:poi.z,description:"A small object rests among the stones. It feels faintly warm, as if it remembers being held.",resolved:false,options:[
+  {id:"relic",title:world.type==="fantasy"?"Old standing stone":world.type==="ash"?"Signal beacon":"Coral arch",x:poi.x,y:0,z:poi.z,description:world.type==="fantasy"?"An old standing stone rises from the grass. A small object rests at its base.":world.type==="ash"?"The signal beacon blinks weakly. Something is lodged beneath its casing.":"A coral-covered arch frames a glimmering object in the blue water.",resolved:false,options:[
    {label:"Examine it",item:"Unfamiliar relic",result:"You examine the relic. A faint pulse answers your touch; its purpose remains unclear.",karma:0},
    {label:"Take it with you",item:"Unfamiliar relic",result:"You take the relic. Somewhere nearby, a low tone echoes through the landscape.",karma:-1},
    {label:"Leave it for now",result:"You leave the relic undisturbed. Some questions can wait.",karma:1}
@@ -196,7 +196,7 @@ function openInteraction(id){
 function resolveInteraction(id,index){
  const item=interactables.find(o=>o.id===id),choice=item?.options[index];if(!item||!choice)return;
  item.resolved=true;life.karma=Math.max(-5,Math.min(8,life.karma+(choice.karma||0)));reputation+=choice.reputation||0;
- if(choice.item)inventory.push(choice.item);
+ if(choice.item){inventory.push(choice.item);log("Collected: "+choice.item+".");}
  log(choice.result);log("Your choice is recorded in this life.");
  $("interaction").classList.add("hidden");
  if(item.id==="relic"){poi.found=true;$("objective").textContent="Found: A trace of this world.";$("finish").textContent="Continue";}
@@ -267,7 +267,7 @@ function frame(ts){
   camera.x+=(player.x-camera.x)*Math.min(1,dt*5);
   camera.z+=(player.z-camera.z)*Math.min(1,dt*5);
   if(!poi.found&&Math.hypot(player.x-poi.x,player.z-poi.z)<.85&&Math.abs(player.y-poi.y)<1.2){
-   $("objective").textContent="Nearby: Strange relic. Press E to investigate.";
+   $("objective").textContent="Nearby: "+(world.type==="fantasy"?"Old standing stone":world.type==="ash"?"Signal beacon":"Coral arch")+". Press E to investigate.";
   }
   draw();
  }
