@@ -38,3 +38,8 @@ This is intentionally a bare-minimum playable foundation, not a full CDDA recrea
 ## License
 
 No third-party runtime libraries or assets are bundled.
+
+
+## Current prototype setup
+
+The launch flow now asks for post-apocalypse world settings (random or custom elapsed time, plus an apocalypse category) and survivor details (name, optional race/ethnic background, occupation, country of origin, and starting-location text). Character identity does not alter stats; occupation selects a small starting supply kit. The elapsed-time and apocalypse-type settings are currently recorded and shown in the run log; they do not yet drive a geographically accurate global simulation. Country/location fields are character metadata in this prototype, not a map lookup.
