@@ -8,7 +8,8 @@ The first vertical slice is a self-contained browser game in `index.html`. Open 
 
 ### Controls
 - Move: **WASD** or **arrow keys**
-- Interact: **E** or **Space**
+- Jump: **Space**
+- Interact: **E**
 - On touch devices, use the on-screen direction pad.
 
 ## Prototype 0.1
@@ -18,7 +19,13 @@ This first slice includes:
 - Generated life details, traits, and karma.
 - A short judgment sequence.
 - Random assignment to one of three small world variations.
-- A top-down pixel-art-inspired exploration map and a simple discovery objective.
+- A continuous 3D world simulation presented through a 2D pixel-art renderer, with elevation, collision volumes, gravity, jumping, and a simple discovery objective.
+
+## Simulation and rendering direction
+
+WAA separates world simulation from presentation. The prototype now tracks continuous world-space **X, Y, and Z** positions, terrain elevation, collision volumes, gravity, and jumping. A custom orthographic projection draws that world onto a 2D canvas using pixel-art shapes and sprite-like characters. The player and props are represented as 2D art; they are not 3D character models.
+
+This is an architectural foundation, not a finished 3D engine. The current renderer is deliberately small and dependency-free so the simulation and rendering layers can be replaced or expanded independently.
 
 This is an early prototype. World generation, judgment, and character systems are intentionally lightweight and will be expanded after playtesting.
 
