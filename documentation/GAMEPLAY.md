@@ -24,3 +24,10 @@ This is a bare-minimum vertical slice. It does not attempt to reproduce CDDA's e
 3. More meaningful scavenging locations and item variety.
 4. Sound, weather, and day/night lighting.
 5. A more capable renderer while keeping simulation independent.
+
+
+## World and character setup (prototype)
+
+A new run starts after the apocalypse. World setup supports a random elapsed age from 1 day to 50 years or a custom age in that range, plus a selectable broad apocalypse category. Character setup stores a name, optional race/ethnic background, role, country of origin, and starting-location text. Roles select starting supplies; race/ethnic background has no gameplay modifiers.
+
+**Current limitation:** the playable map remains the existing compact procedural district. The country and location inputs are not yet connected to real country boundaries, geocoding, or planet-scale traversal. Apocalypse age/type are configuration metadata and do not yet alter procedural world conditions. These are planned systems, not implemented features.
