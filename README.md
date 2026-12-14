@@ -19,7 +19,9 @@ This first slice includes:
 - Generated life details, traits, and karma.
 - A short judgment sequence.
 - Random assignment to one of three small world variations.
-- A continuous 3D world simulation presented through a 2D pixel-art renderer, with elevation, collision volumes, gravity, jumping, and a simple discovery objective.
+- A continuous 3D world simulation presented through a 2D pixel-art renderer, with elevation, collision volumes, gravity, and jumping.
+- Three discoverable points of interest with distinct choices and outcomes.
+- Karma and reputation changes, optional inventory finds, and a field log that records decisions.
 
 ## Simulation and rendering direction
 
